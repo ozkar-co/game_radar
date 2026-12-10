@@ -20,8 +20,13 @@ if [[ ! -d node_modules ]]; then
     npm install
 fi
 
-echo "Compilando Game Radar..."
-npm run build
+# Rebuild solo si falta dist o FORCE_BUILD=1 (evita recompilar en cada restart de systemd)
+if [[ "${FORCE_BUILD:-}" == "1" || ! -f dist/index.html ]]; then
+    echo "Compilando Game Radar..."
+    npm run build
+else
+    echo "Usando build existente en dist/ (FORCE_BUILD=1 para recompilar)."
+fi
 
 PORT="$(grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]"' || true)"
 PORT="${PORT:-3011}"

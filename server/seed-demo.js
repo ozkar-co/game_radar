@@ -6,14 +6,14 @@ import { getDb, initDb, withTransaction } from './db.js';
  * Datos de prueba manuales. No corre en run.sh.
  * Uso: npm run seed:demo
  */
-initDb();
+await initDb();
 const db = getDb();
 
 const passwordHash = bcrypt.hashSync('demo1234', 10);
 
 const ensureUser = db.prepare(`
   INSERT INTO users (username, password_hash, display_name, is_superadmin)
-  VALUES (@username, @password_hash, @display_name, @is_superadmin)
+  VALUES (?, ?, ?, ?)
   ON CONFLICT(username) DO UPDATE SET display_name = excluded.display_name
 `);
 
@@ -24,12 +24,7 @@ const demoUsers = [
 ];
 
 for (const u of demoUsers) {
-  ensureUser.run({
-    username: u.username,
-    password_hash: passwordHash,
-    display_name: u.display_name,
-    is_superadmin: u.is_superadmin,
-  });
+  ensureUser.run(u.username, passwordHash, u.display_name, u.is_superadmin);
 }
 
 const users = db
@@ -46,7 +41,7 @@ if (!adminId) {
   process.exit(1);
 }
 
-const existingGames = db.prepare('SELECT COUNT(*) AS n FROM games').get().n;
+const existingGames = db.prepare('SELECT COUNT(*) AS n FROM games').get()?.n ?? 0;
 if (existingGames > 0) {
   console.log(`Ya hay ${existingGames} juegos; seed demo no duplica catálogo.`);
   console.log('Users demo (password demo1234): ana, bruno, carla');

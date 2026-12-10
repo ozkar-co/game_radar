@@ -10,7 +10,7 @@ import gamesRoutes from './routes/games.js';
 
 const PORT = Number(process.env.PORT) || 3011;
 
-initDb();
+await initDb();
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
