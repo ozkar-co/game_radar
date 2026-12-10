@@ -281,6 +281,7 @@ function AddGameModal({
   const [title, setTitle] = useState('')
   const [platform, setPlatform] = useState<'switch1' | 'switch2'>('switch1')
   const [titles, setTitles] = useState<TitleEntry[]>([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -292,8 +293,30 @@ function AddGameModal({
       .catch(() => setTitles([]))
   }, [])
 
+  const suggestions = useMemo(() => {
+    const q = title.trim().toLowerCase()
+    if (q.length < 2) return []
+    const starts: TitleEntry[] = []
+    const contains: TitleEntry[] = []
+    for (const g of titles) {
+      const t = g.title.toLowerCase()
+      if (t === q) continue
+      if (t.startsWith(q)) starts.push(g)
+      else if (t.includes(q)) contains.push(g)
+      if (starts.length + contains.length >= 40) break
+    }
+    return [...starts, ...contains].slice(0, 25)
+  }, [title, titles])
+
+  function pickTitle(entry: TitleEntry) {
+    setTitle(entry.title)
+    setPlatform(entry.platform)
+    setShowSuggestions(false)
+  }
+
   function onTitleChange(value: string) {
     setTitle(value)
+    setShowSuggestions(true)
     const hit = titles.find(
       (g) => g.title.toLowerCase() === value.trim().toLowerCase()
     )
@@ -326,19 +349,37 @@ function AddGameModal({
       >
         <h2>Añadir juego</h2>
         {error && <p className="error-banner">{error}</p>}
-        <label>
+        <label className="title-suggest-label">
           Título
           <input
-            list="popular-games"
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => {
+              // delay so click on suggestion registers
+              window.setTimeout(() => setShowSuggestions(false), 150)
+            }}
+            autoComplete="off"
             required
           />
-          <datalist id="popular-games">
-            {titles.map((g) => (
-              <option key={`${g.platform}:${g.title}`} value={g.title} />
-            ))}
-          </datalist>
+          {showSuggestions && suggestions.length > 0 && (
+            <ul className="title-suggestions" role="listbox">
+              {suggestions.map((g) => (
+                <li key={`${g.platform}:${g.title}`}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pickTitle(g)}
+                  >
+                    <span>{g.title}</span>
+                    <span className="muted">
+                      {g.platform === 'switch2' ? 'Switch 2' : 'Switch'}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </label>
         <label>
           Plataforma
