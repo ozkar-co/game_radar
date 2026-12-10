@@ -1,11 +1,10 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { initDb, getDb } from './db.js';
 import { BUNDLED_COVERS_DIR } from './covers.js';
+import { slugify } from './slugify.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CATALOG_PATH = path.join(BUNDLED_COVERS_DIR, 'catalog.json');
 const API = 'https://api.thegamesdb.net/v1';
 const SWITCH_PLATFORM_ID = 4971;
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
@@ -18,21 +17,49 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
-const games = catalog.games || [];
+await initDb();
 fs.mkdirSync(BUNDLED_COVERS_DIR, { recursive: true });
 
-let ok = 0;
-let skip = 0;
-let fail = 0;
+const rows = getDb()
+  .prepare(
+    `SELECT DISTINCT title, platform
+     FROM games
+     ORDER BY title COLLATE NOCASE`
+  )
+  .all();
 
-for (const game of games) {
-  if (hasCover(game.slug)) {
-    console.log(`skip  ${game.slug}`);
+const pending = [];
+const seenSlugs = new Set();
+let skip = 0;
+
+for (const row of rows) {
+  const slug = slugify(row.title);
+  if (!slug || seenSlugs.has(slug)) continue;
+  seenSlugs.add(slug);
+  if (hasCover(slug)) {
     skip++;
     continue;
   }
+  pending.push({
+    title: row.title,
+    platform: row.platform,
+    slug,
+  });
+}
 
+console.log(
+  `DB: ${seenSlugs.size} títulos únicos → ${pending.length} sin cover (${skip} ya tienen).`
+);
+
+if (pending.length === 0) {
+  console.log('Nada que descargar.');
+  process.exit(0);
+}
+
+let ok = 0;
+let fail = 0;
+
+for (const game of pending) {
   try {
     const url = await findBoxartUrl(game);
     if (!url) {
@@ -54,7 +81,9 @@ for (const game of games) {
 
 console.log(`\nListo: ${ok} bajadas, ${skip} ya existían, ${fail} sin cover.`);
 if (fail) {
-  console.log('Las que fallaron: placeholder hasta que las añadas a mano en public/covers/.');
+  console.log(
+    'Las que fallaron: placeholder hasta que las añadas a mano en public/covers/.'
+  );
 }
 
 function hasCover(slug) {

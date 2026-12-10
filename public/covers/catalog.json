@@ -1,5 +1,5 @@
 {
-  "note": "Wishlist for npm run fetch:covers (same first-party set). Covers = public/covers/{slug}.jpg",
+  "note": "Legacy sample list. npm run fetch:covers now reads missing covers from the games DB. Covers = public/covers/{slug}.jpg",
   "games": [
     {
       "title": "1-2-Switch",
