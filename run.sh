@@ -15,9 +15,10 @@ if ! command -v node >/dev/null 2>&1; then
     exit 1
 fi
 
+# npm ci respeta package-lock.json y no lo reescribe (evita pelear con git pull)
 if [[ ! -d node_modules ]]; then
     echo "Instalando dependencias..."
-    npm install
+    npm ci
 fi
 
 # Rebuild solo si falta dist o FORCE_BUILD=1 (evita recompilar en cada restart de systemd)
