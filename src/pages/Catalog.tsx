@@ -56,9 +56,12 @@ export default function Catalog({ user }: Props) {
   const visibleGames = useMemo(() => {
     if (ownerFilter === 'all') return games
     if (ownerFilter === 'none') return games.filter((g) => !g.owner)
+    if (ownerFilter === 'my-original') {
+      return games.filter((g) => g.originalOwner?.id === user.id)
+    }
     const ownerId = Number(ownerFilter)
     return games.filter((g) => g.owner?.id === ownerId)
-  }, [games, ownerFilter])
+  }, [games, ownerFilter, user.id])
 
   async function load(q = query) {
     try {
@@ -125,6 +128,7 @@ export default function Catalog({ user }: Props) {
           >
             <option value="all">Quién lo tiene: todos</option>
             <option value="none">Sin dueño</option>
+            <option value="my-original">¿Quién tiene mis juegos?</option>
             {ownerOptions.map((u) => (
               <option key={u.id} value={String(u.id)}>
                 {u.displayName}
