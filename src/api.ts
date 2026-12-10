@@ -61,7 +61,7 @@ export const api = {
     }),
   games: (q = '') =>
     request<{ games: Game[] }>(`/api/games${q ? `?q=${encodeURIComponent(q)}` : ''}`),
-  createGame: (body: { title: string; platform: string; coverUrl?: string }) =>
+  createGame: (body: { title: string; platform: string }) =>
     request<{ game: Game }>('/api/games', {
       method: 'POST',
       body: JSON.stringify(body),

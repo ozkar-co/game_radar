@@ -7,7 +7,6 @@ import bcrypt from 'bcryptjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..');
 export const DATA_DIR = path.join(ROOT, 'data');
-export const COVERS_DIR = path.join(DATA_DIR, 'covers');
 const DB_PATH = path.join(DATA_DIR, 'radar.db');
 
 /** @type {DatabaseSync | null} */
@@ -34,7 +33,6 @@ export function withTransaction(fn) {
 
 export function initDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(COVERS_DIR, { recursive: true });
 
   db = new DatabaseSync(DB_PATH);
   db.exec('PRAGMA journal_mode = WAL');

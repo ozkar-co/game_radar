@@ -2,7 +2,8 @@ import 'dotenv/config';
 import path from 'node:path';
 import express from 'express';
 import session from 'express-session';
-import { initDb, ROOT, COVERS_DIR } from './db.js';
+import { initDb, ROOT } from './db.js';
+import { BUNDLED_COVERS_DIR } from './covers.js';
 import authRoutes from './routes/auth.js';
 import usersRoutes from './routes/users.js';
 import gamesRoutes from './routes/games.js';
@@ -31,7 +32,7 @@ app.use('/api', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/games', gamesRoutes);
 
-app.use('/covers', express.static(COVERS_DIR, { maxAge: '7d' }));
+app.use('/covers', express.static(BUNDLED_COVERS_DIR, { maxAge: '7d' }));
 
 const distPath = path.join(ROOT, 'dist');
 app.use(express.static(distPath));

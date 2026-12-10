@@ -197,6 +197,8 @@ export default function Catalog({ user }: Props) {
   )
 }
 
+type CatalogEntry = { title: string; platform: 'switch1' | 'switch2'; slug: string }
+
 function AddGameModal({
   onClose,
   onCreated,
@@ -206,9 +208,24 @@ function AddGameModal({
 }) {
   const [title, setTitle] = useState('')
   const [platform, setPlatform] = useState<'switch1' | 'switch2'>('switch1')
-  const [coverUrl, setCoverUrl] = useState('')
+  const [catalog, setCatalog] = useState<CatalogEntry[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    fetch('/covers/catalog.json')
+      .then((r) => (r.ok ? r.json() : { games: [] }))
+      .then((data) => setCatalog(Array.isArray(data.games) ? data.games : []))
+      .catch(() => setCatalog([]))
+  }, [])
+
+  function onTitleChange(value: string) {
+    setTitle(value)
+    const hit = catalog.find(
+      (g) => g.title.toLowerCase() === value.trim().toLowerCase()
+    )
+    if (hit) setPlatform(hit.platform)
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -218,7 +235,6 @@ function AddGameModal({
       const { game } = await api.createGame({
         title: title.trim(),
         platform,
-        coverUrl: coverUrl.trim() || undefined,
       })
       onCreated(game)
     } catch (err) {
@@ -239,7 +255,17 @@ function AddGameModal({
         {error && <p className="error-banner">{error}</p>}
         <label>
           Título
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <input
+            list="popular-games"
+            value={title}
+            onChange={(e) => onTitleChange(e.target.value)}
+            required
+          />
+          <datalist id="popular-games">
+            {catalog.map((g) => (
+              <option key={g.slug} value={g.title} />
+            ))}
+          </datalist>
         </label>
         <label>
           Plataforma
@@ -252,14 +278,6 @@ function AddGameModal({
             <option value="switch1">Nintendo Switch</option>
             <option value="switch2">Nintendo Switch 2</option>
           </select>
-        </label>
-        <label>
-          URL de carátula (opcional)
-          <input
-            value={coverUrl}
-            onChange={(e) => setCoverUrl(e.target.value)}
-            placeholder="https://…"
-          />
         </label>
         <div className="modal-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>

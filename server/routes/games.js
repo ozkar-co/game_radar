@@ -1,8 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { Router } from 'express';
 import { requireAuth } from '../auth.js';
-import { COVERS_DIR, getDb, withTransaction } from '../db.js';
+import { getDb, withTransaction } from '../db.js';
+import { coverUrlForTitle } from '../covers.js';
 import { heldForLabel } from '../heldFor.js';
 
 const router = Router();
@@ -13,7 +12,7 @@ function mapGame(row) {
     id: row.id,
     title: row.title,
     platform: row.platform,
-    coverUrl: row.cover_path ? `/covers/${path.basename(row.cover_path)}` : null,
+    coverUrl: coverUrlForTitle(row.title),
     owner: hasOwner
       ? { id: row.owner_user_id, displayName: row.owner_display_name }
       : null,
@@ -57,8 +56,8 @@ router.get('/', requireAuth, (req, res) => {
   res.json({ games: rows.map(mapGame) });
 });
 
-router.post('/', requireAuth, async (req, res) => {
-  const { title, platform, coverUrl } = req.body || {};
+router.post('/', requireAuth, (req, res) => {
+  const { title, platform } = req.body || {};
   if (!title?.trim()) {
     return res.status(400).json({ error: 'title requerido' });
   }
@@ -74,18 +73,6 @@ router.post('/', requireAuth, async (req, res) => {
     .run(String(title).trim(), platform, req.session.userId);
 
   const gameId = Number(result.lastInsertRowid);
-
-  if (coverUrl && String(coverUrl).trim()) {
-    try {
-      const coverPath = await downloadCover(String(coverUrl).trim(), gameId);
-      getDb()
-        .prepare('UPDATE games SET cover_path = ? WHERE id = ?')
-        .run(coverPath, gameId);
-    } catch (err) {
-      console.warn('No se pudo descargar cover:', err.message);
-    }
-  }
-
   const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
   res.status(201).json({ game: mapGame(row) });
 });
@@ -158,37 +145,5 @@ router.get('/:id/history', requireAuth, (req, res) => {
 
   res.json({ gameId, title: game.title, history });
 });
-
-async function downloadCover(url, gameId) {
-  const parsed = new URL(url);
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('URL inválida');
-  }
-
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(10000),
-    headers: { 'User-Agent': 'game-radar/1.0' },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-  const contentType = res.headers.get('content-type') || '';
-  let ext = '.jpg';
-  if (contentType.includes('png')) ext = '.png';
-  else if (contentType.includes('webp')) ext = '.webp';
-  else if (contentType.includes('gif')) ext = '.gif';
-  else {
-    const fromPath = path.extname(parsed.pathname).toLowerCase();
-    if (['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fromPath)) {
-      ext = fromPath === '.jpeg' ? '.jpg' : fromPath;
-    }
-  }
-
-  const filename = `${gameId}${ext}`;
-  const dest = path.join(COVERS_DIR, filename);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > 5 * 1024 * 1024) throw new Error('Cover demasiado grande');
-  fs.writeFileSync(dest, buf);
-  return dest;
-}
 
 export default router;
