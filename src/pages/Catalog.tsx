@@ -8,8 +8,35 @@ function sortGames(list: Game[]) {
     const ao = a.owner ? 0 : 1
     const bo = b.owner ? 0 : 1
     if (ao !== bo) return ao - bo
-    return a.title.localeCompare(b.title, 'es')
+    const byTitle = a.title.localeCompare(b.title, 'es')
+    if (byTitle !== 0) return byTitle
+    if (a.platform !== b.platform) return a.platform.localeCompare(b.platform)
+    return a.id - b.id
   })
+}
+
+function copyKey(game: Pick<Game, 'title' | 'platform'>) {
+  return `${game.platform}|${game.title.trim().toLowerCase()}`
+}
+
+/** 1-based index among same title+platform; null if it's the only copy. */
+function buildCopyIndex(games: Game[]): Map<number, number> {
+  const groups = new Map<string, Game[]>()
+  for (const g of games) {
+    const key = copyKey(g)
+    const list = groups.get(key)
+    if (list) list.push(g)
+    else groups.set(key, [g])
+  }
+  const indexes = new Map<number, number>()
+  for (const list of groups.values()) {
+    if (list.length < 2) continue
+    list
+      .slice()
+      .sort((a, b) => a.id - b.id)
+      .forEach((g, i) => indexes.set(g.id, i + 1))
+  }
+  return indexes
 }
 
 export default function Catalog({ user }: Props) {
@@ -22,6 +49,9 @@ export default function Catalog({ user }: Props) {
   const [historyGame, setHistoryGame] = useState<Game | null>(null)
   const [claimGame, setClaimGame] = useState<Game | null>(null)
   const [claimBusy, setClaimBusy] = useState(false)
+  const [copyBusyId, setCopyBusyId] = useState<number | null>(null)
+
+  const copyIndexById = useMemo(() => buildCopyIndex(games), [games])
 
   async function load(q = query) {
     try {
@@ -52,6 +82,22 @@ export default function Catalog({ user }: Props) {
     () => games.filter((g) => g.owner).length,
     [games]
   )
+
+  async function addCopy(game: Game) {
+    setCopyBusyId(game.id)
+    setError('')
+    try {
+      const { game: created } = await api.createGame({
+        title: game.title,
+        platform: game.platform,
+      })
+      setGames((prev) => sortGames([...prev, created]))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al añadir copia')
+    } finally {
+      setCopyBusyId(null)
+    }
+  }
 
   return (
     <main className="catalog">
@@ -90,71 +136,88 @@ export default function Catalog({ user }: Props) {
             No hay juegos todavía. Añade el primero.
           </p>
         ) : (
-          games.map((game) => (
-            <article
-              key={game.id}
-              className={`game-card plastic-panel plat-card-${game.platform}${game.owner ? ' has-owner' : ''}`}
-            >
-              <div className="cover-frame">
-                <img
-                  src={game.coverUrl || '/placeholder-cover.svg'}
-                  alt=""
-                  loading="lazy"
-                  onError={(e) => {
-                    ;(e.target as HTMLImageElement).src = '/placeholder-cover.svg'
-                  }}
-                />
-                <span className={`plat-badge plat-${game.platform}`}>
-                  {game.platform === 'switch1' ? 'Switch' : 'Switch 2'}
-                </span>
-              </div>
-              <div className="game-body">
-                <h2 className="game-title">{game.title}</h2>
-                {game.owner ? (
-                  <p className="owner-line">
-                    Lo tiene <strong>{game.owner.displayName}</strong>
-                    <br />
-                    desde hace: <em>{game.heldFor}</em>
-                  </p>
-                ) : (
-                  <p className="owner-line muted">Sin dueño registrado</p>
-                )}
-                {game.originalOwner && (
-                  <p className="owner-line original-line">
-                    Dueño original: <strong>{game.originalOwner.displayName}</strong>
-                  </p>
-                )}
-                <div className="card-actions">
-                  <button
-                    type="button"
-                    className="btn btn-plastic btn-sm"
-                    onClick={() => setClaimGame(game)}
-                  >
-                    Yo lo tengo
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setAssignGame(game)}
-                  >
-                    Lo tiene…
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setHistoryGame(game)}
-                  >
-                    Historial
-                  </button>
+          games.map((game) => {
+            const copyN = copyIndexById.get(game.id)
+            return (
+              <article
+                key={game.id}
+                className={`game-card plastic-panel plat-card-${game.platform}${game.owner ? ' has-owner' : ''}`}
+              >
+                <div className="cover-frame">
+                  <img
+                    src={game.coverUrl || '/placeholder-cover.svg'}
+                    alt=""
+                    loading="lazy"
+                    onError={(e) => {
+                      ;(e.target as HTMLImageElement).src =
+                        '/placeholder-cover.svg'
+                    }}
+                  />
+                  <span className={`plat-badge plat-${game.platform}`}>
+                    {game.platform === 'switch1' ? 'Switch' : 'Switch 2'}
+                  </span>
+                  {copyN != null && (
+                    <span className="copy-badge">Copia {copyN}</span>
+                  )}
                 </div>
-              </div>
-            </article>
-          ))
+                <div className="game-body">
+                  <h2 className="game-title">{game.title}</h2>
+                  {game.owner ? (
+                    <p className="owner-line">
+                      Lo tiene <strong>{game.owner.displayName}</strong>
+                      <br />
+                      desde hace: <em>{game.heldFor}</em>
+                    </p>
+                  ) : (
+                    <p className="owner-line muted">Sin dueño registrado</p>
+                  )}
+                  {game.originalOwner && (
+                    <p className="owner-line original-line">
+                      Dueño original:{' '}
+                      <strong>{game.originalOwner.displayName}</strong>
+                    </p>
+                  )}
+                  <div className="card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-plastic btn-sm"
+                      onClick={() => setClaimGame(game)}
+                    >
+                      Yo lo tengo
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setAssignGame(game)}
+                    >
+                      Lo tiene…
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setHistoryGame(game)}
+                    >
+                      Historial
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={copyBusyId === game.id}
+                      onClick={() => void addCopy(game)}
+                    >
+                      {copyBusyId === game.id ? 'Añadiendo…' : 'Otra copia'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            )
+          })
         )}
       </section>
 
       {showAdd && (
         <AddGameModal
+          existingGames={games}
           onClose={() => setShowAdd(false)}
           onCreated={(game) => {
             setGames((prev) => sortGames([...prev, game]))
@@ -166,6 +229,7 @@ export default function Catalog({ user }: Props) {
       {assignGame && (
         <AssignModal
           game={assignGame}
+          copyN={copyIndexById.get(assignGame.id)}
           users={users}
           onClose={() => setAssignGame(null)}
           onAssigned={(updated) => {
@@ -180,6 +244,7 @@ export default function Catalog({ user }: Props) {
       {historyGame && (
         <HistoryModal
           game={historyGame}
+          copyN={copyIndexById.get(historyGame.id)}
           isSuperadmin={user.isSuperadmin}
           onClose={() => setHistoryGame(null)}
           onGameUpdated={(updated) => {
@@ -198,7 +263,11 @@ export default function Catalog({ user }: Props) {
       {claimGame && (
         <ConfirmModal
           title="¿Lo tienes tú?"
-          message={`Se registrará que tú tienes «${claimGame.title}».`}
+          message={
+            copyIndexById.has(claimGame.id)
+              ? `Se registrará que tú tienes la copia ${copyIndexById.get(claimGame.id)} de «${claimGame.title}».`
+              : `Se registrará que tú tienes «${claimGame.title}».`
+          }
           confirmLabel={claimBusy ? 'Registrando…' : 'Sí, lo tengo'}
           busy={claimBusy}
           onCancel={() => setClaimGame(null)}
@@ -278,9 +347,11 @@ function ConfirmModal({
 type TitleEntry = { title: string; platform: 'switch1' | 'switch2' }
 
 function AddGameModal({
+  existingGames,
   onClose,
   onCreated,
 }: {
+  existingGames: Game[]
   onClose: () => void
   onCreated: (game: Game) => void
 }) {
@@ -313,6 +384,12 @@ function AddGameModal({
     }
     return [...starts, ...contains].slice(0, 25)
   }, [title, titles])
+
+  const existingCopyCount = useMemo(() => {
+    const key = `${platform}|${title.trim().toLowerCase()}`
+    if (!title.trim()) return 0
+    return existingGames.filter((g) => copyKey(g) === key).length
+  }, [existingGames, platform, title])
 
   function pickTitle(entry: TitleEntry) {
     setTitle(entry.title)
@@ -399,12 +476,23 @@ function AddGameModal({
             <option value="switch2">Nintendo Switch 2</option>
           </select>
         </label>
+        {existingCopyCount > 0 && (
+          <p className="copy-hint">
+            Ya hay {existingCopyCount}{' '}
+            {existingCopyCount === 1 ? 'copia' : 'copias'} de este título. Se
+            añadirá otra tarjeta independiente.
+          </p>
+        )}
         <div className="modal-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" className="btn btn-plastic" disabled={busy}>
-            {busy ? 'Guardando…' : 'Guardar'}
+            {busy
+              ? 'Guardando…'
+              : existingCopyCount > 0
+                ? 'Añadir otra copia'
+                : 'Guardar'}
           </button>
         </div>
       </form>
@@ -414,11 +502,13 @@ function AddGameModal({
 
 function AssignModal({
   game,
+  copyN,
   users,
   onClose,
   onAssigned,
 }: {
   game: Game
+  copyN?: number
   users: User[]
   onClose: () => void
   onAssigned: (game: Game) => void
@@ -453,7 +543,10 @@ function AssignModal({
         onSubmit={submit}
       >
         <h2>Lo tiene…</h2>
-        <p className="modal-game">{game.title}</p>
+        <p className="modal-game">
+          {game.title}
+          {copyN != null ? ` · Copia ${copyN}` : ''}
+        </p>
         {error && <p className="error-banner">{error}</p>}
         <label>
           Usuario
@@ -493,12 +586,14 @@ const CLAIM_VIDEO_ID = 'C5rYWDBhUBc'
 
 function HistoryModal({
   game,
+  copyN,
   isSuperadmin,
   onClose,
   onGameUpdated,
   onGameDeleted,
 }: {
   game: Game
+  copyN?: number
   isSuperadmin: boolean
   onClose: () => void
   onGameUpdated: (game: Game) => void
@@ -554,7 +649,10 @@ function HistoryModal({
           onClick={(e) => e.stopPropagation()}
         >
           <h2>Historial</h2>
-          <p className="modal-game">{game.title}</p>
+          <p className="modal-game">
+            {game.title}
+            {copyN != null ? ` · Copia ${copyN}` : ''}
+          </p>
           {game.originalOwner && (
             <p className="original-banner">
               Dueño original: <strong>{game.originalOwner.displayName}</strong>
@@ -627,7 +725,7 @@ function HistoryModal({
                   className="btn btn-ghost"
                   onClick={() => setPendingDeleteGame(true)}
                 >
-                  Borrar juego
+                  Borrar copia
                 </button>
               )}
             </div>
@@ -641,7 +739,7 @@ function HistoryModal({
       {pendingClaim && (
         <ConfirmModal
           title="¿Es tuyo?"
-          message={`Vas a marcar «${game.title}» como tuyo (dueño original). Solo una persona puede hacerlo.`}
+          message={`Vas a marcar esta copia de «${game.title}» como tuya (dueño original). Solo una persona puede hacerlo en esta copia.`}
           confirmLabel={claimBusy ? 'Marcando…' : 'Sí, es mío'}
           busy={claimBusy}
           onCancel={() => setPendingClaim(false)}
@@ -679,7 +777,7 @@ function HistoryModal({
           title="Eliminar registro"
           message={
             pendingDelete.kind === 'original'
-              ? `Se quitará el marcado de dueño original de ${pendingDelete.owner.displayName}. El juego quedará libre para volver a marcarse.`
+              ? `Se quitará el marcado de dueño original de ${pendingDelete.owner.displayName}. Esta copia quedará libre para volver a marcarse.`
               : `Se quitará del historial la posesión de ${pendingDelete.owner.displayName}.`
           }
           confirmLabel={busyId ? 'Eliminando…' : 'Eliminar'}
@@ -691,9 +789,9 @@ function HistoryModal({
 
       {pendingDeleteGame && (
         <ConfirmModal
-          title="Borrar juego"
-          message={`Se eliminará «${game.title}» y todo su historial. No se puede deshacer.`}
-          confirmLabel={deleteGameBusy ? 'Borrando…' : 'Borrar juego'}
+          title="Borrar copia"
+          message={`Se eliminará esta copia de «${game.title}» y todo su historial. Las demás copias no se tocan. No se puede deshacer.`}
+          confirmLabel={deleteGameBusy ? 'Borrando…' : 'Borrar copia'}
           busy={deleteGameBusy}
           onCancel={() => setPendingDeleteGame(false)}
           onConfirm={async () => {

@@ -174,7 +174,7 @@ router.post('/:id/claim-original', requireAuth, (req, res) => {
   if (game.original_owner_user_id != null) {
     return res
       .status(409)
-      .json({ error: 'Este juego ya tiene dueño original' });
+      .json({ error: 'Esta copia ya tiene dueño original' });
   }
 
   withTransaction(() => {
