@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -9,7 +9,7 @@ export const ROOT = path.resolve(__dirname, '..');
 export const DATA_DIR = path.join(ROOT, 'data');
 const DB_PATH = path.join(DATA_DIR, 'radar.db');
 
-/** @type {DatabaseSync | null} */
+/** @type {import('better-sqlite3').Database | null} */
 let db = null;
 
 export function getDb() {
@@ -17,26 +17,17 @@ export function getDb() {
   return db;
 }
 
-/** Run fn inside BEGIN/COMMIT (ROLLBACK on throw). */
+/** Run fn inside a SQLite transaction. */
 export function withTransaction(fn) {
-  const database = getDb();
-  database.exec('BEGIN');
-  try {
-    const result = fn();
-    database.exec('COMMIT');
-    return result;
-  } catch (err) {
-    database.exec('ROLLBACK');
-    throw err;
-  }
+  return getDb().transaction(fn)();
 }
 
 export function initDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
-  db = new DatabaseSync(DB_PATH);
-  db.exec('PRAGMA journal_mode = WAL');
-  db.exec('PRAGMA foreign_keys = ON');
+  db = new Database(DB_PATH);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
