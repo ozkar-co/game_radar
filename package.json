@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "start": "node server/index.js",
-    "seed:demo": "node server/seed-demo.js"
+    "seed:demo": "node server/seed-demo.js",
+    "fetch:covers": "node server/fetch-covers.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -1,5 +1,5 @@
 {
-  "note": "Put boxart next to this file as {slug}.jpg (or .png/.webp). Title must slugify to the same slug.",
+  "note": "Covers: npm run fetch:covers (TGDB_API_KEY) or drop {slug}.jpg here manually.",
   "games": [
     {
       "title": "The Legend of Zelda: Breath of the Wild",
