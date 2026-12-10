@@ -21,12 +21,13 @@ if [[ ! -d node_modules ]]; then
     npm ci
 fi
 
-# Rebuild solo si falta dist o FORCE_BUILD=1 (evita recompilar en cada restart de systemd)
+# Rebuild solo si falta dist o FORCE_BUILD=1.
+# titles.json / covers en public/ se sirven en vivo: no hace falta rebuild para eso.
 if [[ "${FORCE_BUILD:-}" == "1" || ! -f dist/index.html ]]; then
     echo "Compilando Game Radar..."
     npm run build
 else
-    echo "Usando build existente en dist/ (FORCE_BUILD=1 para recompilar)."
+    echo "Usando build existente en dist/ (FORCE_BUILD=1 para recompilar UI)."
 fi
 
 PORT="$(grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2- | tr -d '[:space:]"' || true)"

@@ -1,25 +1,20 @@
 {
-  "note": "Covers: npm run fetch:covers (TGDB_API_KEY) or drop {slug}.jpg here manually.",
+  "note": "Wishlist for npm run fetch:covers. Covers themselves are public/covers/{slug}.jpg — no rebuild needed.",
   "games": [
     {
-      "title": "The Legend of Zelda: Breath of the Wild",
+      "title": "1-2-Switch",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-breath-of-the-wild"
+      "slug": "1-2-switch"
     },
     {
-      "title": "The Legend of Zelda: Tears of the Kingdom",
+      "title": "Advance Wars 1+2: Re-Boot Camp",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-tears-of-the-kingdom"
+      "slug": "advance-wars-1-2-re-boot-camp"
     },
     {
-      "title": "Mario Kart 8 Deluxe",
+      "title": "Among Us",
       "platform": "switch1",
-      "slug": "mario-kart-8-deluxe"
-    },
-    {
-      "title": "Super Mario Odyssey",
-      "platform": "switch1",
-      "slug": "super-mario-odyssey"
+      "slug": "among-us"
     },
     {
       "title": "Animal Crossing: New Horizons",
@@ -27,179 +22,19 @@
       "slug": "animal-crossing-new-horizons"
     },
     {
-      "title": "Super Smash Bros. Ultimate",
+      "title": "Arms",
       "platform": "switch1",
-      "slug": "super-smash-bros-ultimate"
+      "slug": "arms"
     },
     {
-      "title": "Pokémon Scarlet",
+      "title": "Astral Chain",
       "platform": "switch1",
-      "slug": "pokemon-scarlet"
+      "slug": "astral-chain"
     },
     {
-      "title": "Pokémon Violet",
+      "title": "Bayonetta 2",
       "platform": "switch1",
-      "slug": "pokemon-violet"
-    },
-    {
-      "title": "Pokémon Legends: Arceus",
-      "platform": "switch1",
-      "slug": "pokemon-legends-arceus"
-    },
-    {
-      "title": "Pokémon Legends: Z-A",
-      "platform": "switch1",
-      "slug": "pokemon-legends-z-a"
-    },
-    {
-      "title": "Pokémon Sword",
-      "platform": "switch1",
-      "slug": "pokemon-sword"
-    },
-    {
-      "title": "Pokémon Shield",
-      "platform": "switch1",
-      "slug": "pokemon-shield"
-    },
-    {
-      "title": "Pokémon Brilliant Diamond",
-      "platform": "switch1",
-      "slug": "pokemon-brilliant-diamond"
-    },
-    {
-      "title": "Pokémon Shining Pearl",
-      "platform": "switch1",
-      "slug": "pokemon-shining-pearl"
-    },
-    {
-      "title": "Pokémon Let's Go, Pikachu!",
-      "platform": "switch1",
-      "slug": "pokemon-lets-go-pikachu"
-    },
-    {
-      "title": "Pokémon Let's Go, Eevee!",
-      "platform": "switch1",
-      "slug": "pokemon-lets-go-eevee"
-    },
-    {
-      "title": "New Pokémon Snap",
-      "platform": "switch1",
-      "slug": "new-pokemon-snap"
-    },
-    {
-      "title": "Super Mario Party",
-      "platform": "switch1",
-      "slug": "super-mario-party"
-    },
-    {
-      "title": "Super Mario Party Jamboree",
-      "platform": "switch1",
-      "slug": "super-mario-party-jamboree"
-    },
-    {
-      "title": "Mario Party Superstars",
-      "platform": "switch1",
-      "slug": "mario-party-superstars"
-    },
-    {
-      "title": "Super Mario Bros. Wonder",
-      "platform": "switch1",
-      "slug": "super-mario-bros-wonder"
-    },
-    {
-      "title": "New Super Mario Bros. U Deluxe",
-      "platform": "switch1",
-      "slug": "new-super-mario-bros-u-deluxe"
-    },
-    {
-      "title": "Super Mario 3D World + Bowser's Fury",
-      "platform": "switch1",
-      "slug": "super-mario-3d-world-bowsers-fury"
-    },
-    {
-      "title": "Super Mario 3D All-Stars",
-      "platform": "switch1",
-      "slug": "super-mario-3d-all-stars"
-    },
-    {
-      "title": "Paper Mario: The Origami King",
-      "platform": "switch1",
-      "slug": "paper-mario-the-origami-king"
-    },
-    {
-      "title": "Paper Mario: The Thousand-Year Door",
-      "platform": "switch1",
-      "slug": "paper-mario-the-thousand-year-door"
-    },
-    {
-      "title": "Mario & Luigi: Brothership",
-      "platform": "switch1",
-      "slug": "mario-and-luigi-brothership"
-    },
-    {
-      "title": "Luigi's Mansion 3",
-      "platform": "switch1",
-      "slug": "luigis-mansion-3"
-    },
-    {
-      "title": "Donkey Kong Country: Tropical Freeze",
-      "platform": "switch1",
-      "slug": "donkey-kong-country-tropical-freeze"
-    },
-    {
-      "title": "Kirby and the Forgotten Land",
-      "platform": "switch1",
-      "slug": "kirby-and-the-forgotten-land"
-    },
-    {
-      "title": "Kirby's Return to Dream Land Deluxe",
-      "platform": "switch1",
-      "slug": "kirbys-return-to-dream-land-deluxe"
-    },
-    {
-      "title": "Metroid Dread",
-      "platform": "switch1",
-      "slug": "metroid-dread"
-    },
-    {
-      "title": "Metroid Prime Remastered",
-      "platform": "switch1",
-      "slug": "metroid-prime-remastered"
-    },
-    {
-      "title": "Splatoon 2",
-      "platform": "switch1",
-      "slug": "splatoon-2"
-    },
-    {
-      "title": "Splatoon 3",
-      "platform": "switch1",
-      "slug": "splatoon-3"
-    },
-    {
-      "title": "Fire Emblem: Three Houses",
-      "platform": "switch1",
-      "slug": "fire-emblem-three-houses"
-    },
-    {
-      "title": "Fire Emblem Engage",
-      "platform": "switch1",
-      "slug": "fire-emblem-engage"
-    },
-    {
-      "title": "Xenoblade Chronicles Definitive Edition",
-      "platform": "switch1",
-      "slug": "xenoblade-chronicles-definitive-edition"
-    },
-    {
-      "title": "Xenoblade Chronicles 2",
-      "platform": "switch1",
-      "slug": "xenoblade-chronicles-2"
-    },
-    {
-      "title": "Xenoblade Chronicles 3",
-      "platform": "switch1",
-      "slug": "xenoblade-chronicles-3"
+      "slug": "bayonetta-2"
     },
     {
       "title": "Bayonetta 3",
@@ -207,79 +42,84 @@
       "slug": "bayonetta-3"
     },
     {
-      "title": "The Legend of Zelda: Link's Awakening",
+      "title": "Big Brain Academy: Brain vs. Brain",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-links-awakening"
+      "slug": "big-brain-academy-brain-vs-brain"
     },
     {
-      "title": "The Legend of Zelda: Skyward Sword HD",
+      "title": "Bravely Default II",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-skyward-sword-hd"
+      "slug": "bravely-default-ii"
     },
     {
-      "title": "The Legend of Zelda: Echoes of Wisdom",
+      "title": "Captain Toad: Treasure Tracker",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-echoes-of-wisdom"
+      "slug": "captain-toad-treasure-tracker"
     },
     {
-      "title": "The Legend of Zelda: Ocarina of Time",
+      "title": "Celeste",
       "platform": "switch1",
-      "slug": "the-legend-of-zelda-ocarina-of-time"
+      "slug": "celeste"
     },
     {
-      "title": "Hyrule Warriors: Age of Calamity",
+      "title": "Clubhouse Games: 51 Worldwide Classics",
       "platform": "switch1",
-      "slug": "hyrule-warriors-age-of-calamity"
-    },
-    {
-      "title": "Pikmin 3 Deluxe",
-      "platform": "switch1",
-      "slug": "pikmin-3-deluxe"
-    },
-    {
-      "title": "Pikmin 4",
-      "platform": "switch1",
-      "slug": "pikmin-4"
-    },
-    {
-      "title": "Ring Fit Adventure",
-      "platform": "switch1",
-      "slug": "ring-fit-adventure"
-    },
-    {
-      "title": "Nintendo Switch Sports",
-      "platform": "switch1",
-      "slug": "nintendo-switch-sports"
-    },
-    {
-      "title": "Yoshi's Crafted World",
-      "platform": "switch1",
-      "slug": "yoshis-crafted-world"
-    },
-    {
-      "title": "Octopath Traveler",
-      "platform": "switch1",
-      "slug": "octopath-traveler"
-    },
-    {
-      "title": "Octopath Traveler II",
-      "platform": "switch1",
-      "slug": "octopath-traveler-ii"
-    },
-    {
-      "title": "Persona 5 Royal",
-      "platform": "switch1",
-      "slug": "persona-5-royal"
-    },
-    {
-      "title": "Shin Megami Tensei V: Vengeance",
-      "platform": "switch1",
-      "slug": "shin-megami-tensei-v-vengeance"
+      "slug": "clubhouse-games-51-worldwide-classics"
     },
     {
       "title": "Cuphead",
       "platform": "switch1",
       "slug": "cuphead"
+    },
+    {
+      "title": "Dead Cells",
+      "platform": "switch1",
+      "slug": "dead-cells"
+    },
+    {
+      "title": "Donkey Kong Country Returns HD",
+      "platform": "switch1",
+      "slug": "donkey-kong-country-returns-hd"
+    },
+    {
+      "title": "Donkey Kong Country: Tropical Freeze",
+      "platform": "switch1",
+      "slug": "donkey-kong-country-tropical-freeze"
+    },
+    {
+      "title": "Doom Eternal",
+      "platform": "switch1",
+      "slug": "doom-eternal"
+    },
+    {
+      "title": "Dragon Quest I & II HD-2D Remake",
+      "platform": "switch1",
+      "slug": "dragon-quest-i-and-ii-hd-2d-remake"
+    },
+    {
+      "title": "Dragon Quest XI S: Echoes of an Elusive Age - Definitive Edition",
+      "platform": "switch1",
+      "slug": "dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"
+    },
+    {
+      "title": "Fire Emblem Engage",
+      "platform": "switch1",
+      "slug": "fire-emblem-engage"
+    },
+    {
+      "title": "Fire Emblem Warriors: Three Hopes",
+      "platform": "switch1",
+      "slug": "fire-emblem-warriors-three-hopes"
+    },
+    {
+      "title": "Fire Emblem: Three Houses",
+      "platform": "switch1",
+      "slug": "fire-emblem-three-houses"
+    },
+    {
+      "title": "Game Builder Garage",
+      "platform": "switch1",
+      "slug": "game-builder-garage"
     },
     {
       "title": "Hades",
@@ -292,14 +132,14 @@
       "slug": "hollow-knight"
     },
     {
-      "title": "Stardew Valley",
+      "title": "Hyrule Warriors: Age of Calamity",
       "platform": "switch1",
-      "slug": "stardew-valley"
+      "slug": "hyrule-warriors-age-of-calamity"
     },
     {
-      "title": "Minecraft",
+      "title": "Hyrule Warriors: Definitive Edition",
       "platform": "switch1",
-      "slug": "minecraft"
+      "slug": "hyrule-warriors-definitive-edition"
     },
     {
       "title": "It Takes Two",
@@ -307,14 +147,249 @@
       "slug": "it-takes-two"
     },
     {
-      "title": "The Witcher 3: Wild Hunt — Complete Edition",
+      "title": "Just Dance 2024 Edition",
       "platform": "switch1",
-      "slug": "the-witcher-3-wild-hunt-complete-edition"
+      "slug": "just-dance-2024-edition"
     },
     {
-      "title": "Skyrim",
+      "title": "Kirby and the Forgotten Land",
       "platform": "switch1",
-      "slug": "skyrim"
+      "slug": "kirby-and-the-forgotten-land"
+    },
+    {
+      "title": "Kirby Star Allies",
+      "platform": "switch1",
+      "slug": "kirby-star-allies"
+    },
+    {
+      "title": "Kirby's Return to Dream Land Deluxe",
+      "platform": "switch1",
+      "slug": "kirbys-return-to-dream-land-deluxe"
+    },
+    {
+      "title": "Live A Live",
+      "platform": "switch1",
+      "slug": "live-a-live"
+    },
+    {
+      "title": "Luigi's Mansion 2 HD",
+      "platform": "switch1",
+      "slug": "luigis-mansion-2-hd"
+    },
+    {
+      "title": "Luigi's Mansion 3",
+      "platform": "switch1",
+      "slug": "luigis-mansion-3"
+    },
+    {
+      "title": "Mario & Luigi: Brothership",
+      "platform": "switch1",
+      "slug": "mario-and-luigi-brothership"
+    },
+    {
+      "title": "Mario + Rabbids Kingdom Battle",
+      "platform": "switch1",
+      "slug": "mario-rabbids-kingdom-battle"
+    },
+    {
+      "title": "Mario + Rabbids Sparks of Hope",
+      "platform": "switch1",
+      "slug": "mario-rabbids-sparks-of-hope"
+    },
+    {
+      "title": "Mario Golf: Super Rush",
+      "platform": "switch1",
+      "slug": "mario-golf-super-rush"
+    },
+    {
+      "title": "Mario Kart 8 Deluxe",
+      "platform": "switch1",
+      "slug": "mario-kart-8-deluxe"
+    },
+    {
+      "title": "Mario Party Superstars",
+      "platform": "switch1",
+      "slug": "mario-party-superstars"
+    },
+    {
+      "title": "Mario Strikers: Battle League",
+      "platform": "switch1",
+      "slug": "mario-strikers-battle-league"
+    },
+    {
+      "title": "Mario Tennis Aces",
+      "platform": "switch1",
+      "slug": "mario-tennis-aces"
+    },
+    {
+      "title": "Mario vs. Donkey Kong",
+      "platform": "switch1",
+      "slug": "mario-vs-donkey-kong"
+    },
+    {
+      "title": "Metroid Dread",
+      "platform": "switch1",
+      "slug": "metroid-dread"
+    },
+    {
+      "title": "Metroid Prime Remastered",
+      "platform": "switch1",
+      "slug": "metroid-prime-remastered"
+    },
+    {
+      "title": "Miitopia",
+      "platform": "switch1",
+      "slug": "miitopia"
+    },
+    {
+      "title": "Minecraft",
+      "platform": "switch1",
+      "slug": "minecraft"
+    },
+    {
+      "title": "Monster Hunter Rise",
+      "platform": "switch1",
+      "slug": "monster-hunter-rise"
+    },
+    {
+      "title": "New Pokémon Snap",
+      "platform": "switch1",
+      "slug": "new-pokemon-snap"
+    },
+    {
+      "title": "New Super Mario Bros. U Deluxe",
+      "platform": "switch1",
+      "slug": "new-super-mario-bros-u-deluxe"
+    },
+    {
+      "title": "Nintendo Labo Toy-Con 01: Variety Kit",
+      "platform": "switch1",
+      "slug": "nintendo-labo-toy-con-01-variety-kit"
+    },
+    {
+      "title": "Nintendo Switch Sports",
+      "platform": "switch1",
+      "slug": "nintendo-switch-sports"
+    },
+    {
+      "title": "Octopath Traveler",
+      "platform": "switch1",
+      "slug": "octopath-traveler"
+    },
+    {
+      "title": "Octopath Traveler II",
+      "platform": "switch1",
+      "slug": "octopath-traveler-ii"
+    },
+    {
+      "title": "Ori and the Blind Forest: Definitive Edition",
+      "platform": "switch1",
+      "slug": "ori-and-the-blind-forest-definitive-edition"
+    },
+    {
+      "title": "Ori and the Will of the Wisps",
+      "platform": "switch1",
+      "slug": "ori-and-the-will-of-the-wisps"
+    },
+    {
+      "title": "Overcooked! All You Can Eat",
+      "platform": "switch1",
+      "slug": "overcooked-all-you-can-eat"
+    },
+    {
+      "title": "Paper Mario: The Origami King",
+      "platform": "switch1",
+      "slug": "paper-mario-the-origami-king"
+    },
+    {
+      "title": "Paper Mario: The Thousand-Year Door",
+      "platform": "switch1",
+      "slug": "paper-mario-the-thousand-year-door"
+    },
+    {
+      "title": "Persona 5 Royal",
+      "platform": "switch1",
+      "slug": "persona-5-royal"
+    },
+    {
+      "title": "Pikmin 3 Deluxe",
+      "platform": "switch1",
+      "slug": "pikmin-3-deluxe"
+    },
+    {
+      "title": "Pikmin 4",
+      "platform": "switch1",
+      "slug": "pikmin-4"
+    },
+    {
+      "title": "Pokémon Brilliant Diamond",
+      "platform": "switch1",
+      "slug": "pokemon-brilliant-diamond"
+    },
+    {
+      "title": "Pokémon FireRed",
+      "platform": "switch1",
+      "slug": "pokemon-firered"
+    },
+    {
+      "title": "Pokémon LeafGreen",
+      "platform": "switch1",
+      "slug": "pokemon-leafgreen"
+    },
+    {
+      "title": "Pokémon Legends: Arceus",
+      "platform": "switch1",
+      "slug": "pokemon-legends-arceus"
+    },
+    {
+      "title": "Pokémon Legends: Z-A",
+      "platform": "switch1",
+      "slug": "pokemon-legends-z-a"
+    },
+    {
+      "title": "Pokémon Let's Go, Eevee!",
+      "platform": "switch1",
+      "slug": "pokemon-lets-go-eevee"
+    },
+    {
+      "title": "Pokémon Let's Go, Pikachu!",
+      "platform": "switch1",
+      "slug": "pokemon-lets-go-pikachu"
+    },
+    {
+      "title": "Pokémon Mystery Dungeon: Rescue Team DX",
+      "platform": "switch1",
+      "slug": "pokemon-mystery-dungeon-rescue-team-dx"
+    },
+    {
+      "title": "Pokémon Scarlet",
+      "platform": "switch1",
+      "slug": "pokemon-scarlet"
+    },
+    {
+      "title": "Pokémon Shield",
+      "platform": "switch1",
+      "slug": "pokemon-shield"
+    },
+    {
+      "title": "Pokémon Shining Pearl",
+      "platform": "switch1",
+      "slug": "pokemon-shining-pearl"
+    },
+    {
+      "title": "Pokémon Sword",
+      "platform": "switch1",
+      "slug": "pokemon-sword"
+    },
+    {
+      "title": "Pokémon Violet",
+      "platform": "switch1",
+      "slug": "pokemon-violet"
+    },
+    {
+      "title": "Princess Peach: Showtime!",
+      "platform": "switch1",
+      "slug": "princess-peach-showtime"
     },
     {
       "title": "Resident Evil 4",
@@ -322,14 +397,59 @@
       "slug": "resident-evil-4"
     },
     {
-      "title": "Dragon Quest XI S: Echoes of an Elusive Age - Definitive Edition",
+      "title": "Rhythm Heaven Groove",
       "platform": "switch1",
-      "slug": "dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"
+      "slug": "rhythm-heaven-groove"
     },
     {
-      "title": "Dragon Quest I & II HD-2D Remake",
+      "title": "Ring Fit Adventure",
       "platform": "switch1",
-      "slug": "dragon-quest-i-and-ii-hd-2d-remake"
+      "slug": "ring-fit-adventure"
+    },
+    {
+      "title": "Shin Megami Tensei V: Vengeance",
+      "platform": "switch1",
+      "slug": "shin-megami-tensei-v-vengeance"
+    },
+    {
+      "title": "Skyrim",
+      "platform": "switch1",
+      "slug": "skyrim"
+    },
+    {
+      "title": "Snipperclips Plus",
+      "platform": "switch1",
+      "slug": "snipperclips-plus"
+    },
+    {
+      "title": "Splatoon 2",
+      "platform": "switch1",
+      "slug": "splatoon-2"
+    },
+    {
+      "title": "Splatoon 3",
+      "platform": "switch1",
+      "slug": "splatoon-3"
+    },
+    {
+      "title": "Stardew Valley",
+      "platform": "switch1",
+      "slug": "stardew-valley"
+    },
+    {
+      "title": "Super Mario 3D All-Stars",
+      "platform": "switch1",
+      "slug": "super-mario-3d-all-stars"
+    },
+    {
+      "title": "Super Mario 3D World + Bowser's Fury",
+      "platform": "switch1",
+      "slug": "super-mario-3d-world-bowsers-fury"
+    },
+    {
+      "title": "Super Mario Bros. Wonder",
+      "platform": "switch1",
+      "slug": "super-mario-bros-wonder"
     },
     {
       "title": "Super Mario Galaxy",
@@ -342,14 +462,184 @@
       "slug": "super-mario-galaxy-2"
     },
     {
-      "title": "Mario Kart World",
+      "title": "Super Mario Maker 2",
+      "platform": "switch1",
+      "slug": "super-mario-maker-2"
+    },
+    {
+      "title": "Super Mario Odyssey",
+      "platform": "switch1",
+      "slug": "super-mario-odyssey"
+    },
+    {
+      "title": "Super Mario Party",
+      "platform": "switch1",
+      "slug": "super-mario-party"
+    },
+    {
+      "title": "Super Mario Party Jamboree",
+      "platform": "switch1",
+      "slug": "super-mario-party-jamboree"
+    },
+    {
+      "title": "Super Mario RPG",
+      "platform": "switch1",
+      "slug": "super-mario-rpg"
+    },
+    {
+      "title": "Super Smash Bros. Ultimate",
+      "platform": "switch1",
+      "slug": "super-smash-bros-ultimate"
+    },
+    {
+      "title": "The Legend of Zelda: Breath of the Wild",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-breath-of-the-wild"
+    },
+    {
+      "title": "The Legend of Zelda: Echoes of Wisdom",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-echoes-of-wisdom"
+    },
+    {
+      "title": "The Legend of Zelda: Link's Awakening",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-links-awakening"
+    },
+    {
+      "title": "The Legend of Zelda: Majora's Mask",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-majoras-mask"
+    },
+    {
+      "title": "The Legend of Zelda: Ocarina of Time",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-ocarina-of-time"
+    },
+    {
+      "title": "The Legend of Zelda: Skyward Sword HD",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-skyward-sword-hd"
+    },
+    {
+      "title": "The Legend of Zelda: Tears of the Kingdom",
+      "platform": "switch1",
+      "slug": "the-legend-of-zelda-tears-of-the-kingdom"
+    },
+    {
+      "title": "The Witcher 3: Wild Hunt — Complete Edition",
+      "platform": "switch1",
+      "slug": "the-witcher-3-wild-hunt-complete-edition"
+    },
+    {
+      "title": "Tomodachi Life: Living the Dream",
+      "platform": "switch1",
+      "slug": "tomodachi-life-living-the-dream"
+    },
+    {
+      "title": "Triangle Strategy",
+      "platform": "switch1",
+      "slug": "triangle-strategy"
+    },
+    {
+      "title": "Untitled Goose Game",
+      "platform": "switch1",
+      "slug": "untitled-goose-game"
+    },
+    {
+      "title": "WarioWare: Get It Together!",
+      "platform": "switch1",
+      "slug": "warioware-get-it-together"
+    },
+    {
+      "title": "WarioWare: Move It!",
+      "platform": "switch1",
+      "slug": "warioware-move-it"
+    },
+    {
+      "title": "Xenoblade Chronicles 2",
+      "platform": "switch1",
+      "slug": "xenoblade-chronicles-2"
+    },
+    {
+      "title": "Xenoblade Chronicles 3",
+      "platform": "switch1",
+      "slug": "xenoblade-chronicles-3"
+    },
+    {
+      "title": "Xenoblade Chronicles Definitive Edition",
+      "platform": "switch1",
+      "slug": "xenoblade-chronicles-definitive-edition"
+    },
+    {
+      "title": "Xenoblade Chronicles X: Definitive Edition",
+      "platform": "switch1",
+      "slug": "xenoblade-chronicles-x-definitive-edition"
+    },
+    {
+      "title": "Yoshi's Crafted World",
+      "platform": "switch1",
+      "slug": "yoshis-crafted-world"
+    },
+    {
+      "title": "Cyberpunk 2077: Ultimate Edition",
       "platform": "switch2",
-      "slug": "mario-kart-world"
+      "slug": "cyberpunk-2077-ultimate-edition"
     },
     {
       "title": "Donkey Kong Bananza",
       "platform": "switch2",
       "slug": "donkey-kong-bananza"
+    },
+    {
+      "title": "EA Sports FC 26",
+      "platform": "switch2",
+      "slug": "ea-sports-fc-26"
+    },
+    {
+      "title": "Final Fantasy VII Remake Intergrade",
+      "platform": "switch2",
+      "slug": "final-fantasy-vii-remake-intergrade"
+    },
+    {
+      "title": "Fire Emblem: Fortune's Weave",
+      "platform": "switch2",
+      "slug": "fire-emblem-fortunes-weave"
+    },
+    {
+      "title": "Hogwarts Legacy",
+      "platform": "switch2",
+      "slug": "hogwarts-legacy"
+    },
+    {
+      "title": "Kirby Air Riders",
+      "platform": "switch2",
+      "slug": "kirby-air-riders"
+    },
+    {
+      "title": "Kirby and the Forgotten Land – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "kirby-and-the-forgotten-land-nintendo-switch-2-edition"
+    },
+    {
+      "title": "Mario Kart World",
+      "platform": "switch2",
+      "slug": "mario-kart-world"
+    },
+    {
+      "title": "Metroid Prime 4: Beyond",
+      "platform": "switch2",
+      "slug": "metroid-prime-4-beyond"
+    },
+    {
+      "title": "NBA 2K26",
+      "platform": "switch2",
+      "slug": "nba-2k26"
+    },
+    {
+      "title": "Nintendo Switch 2 Welcome Tour",
+      "platform": "switch2",
+      "slug": "nintendo-switch-2-welcome-tour"
     },
     {
       "title": "Pokémon Legends: Z-A – Nintendo Switch 2 Edition",
@@ -367,24 +657,19 @@
       "slug": "splatoon-raiders"
     },
     {
-      "title": "Kirby Air Riders",
+      "title": "Star Fox",
       "platform": "switch2",
-      "slug": "kirby-air-riders"
+      "slug": "star-fox"
     },
     {
-      "title": "Fire Emblem: Fortune's Weave",
+      "title": "Street Fighter 6",
       "platform": "switch2",
-      "slug": "fire-emblem-fortunes-weave"
+      "slug": "street-fighter-6"
     },
     {
       "title": "Super Mario Party Jamboree – Nintendo Switch 2 Edition",
       "platform": "switch2",
       "slug": "super-mario-party-jamboree-nintendo-switch-2-edition"
-    },
-    {
-      "title": "Star Fox",
-      "platform": "switch2",
-      "slug": "star-fox"
     },
     {
       "title": "The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition",
@@ -395,51 +680,6 @@
       "title": "The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
       "platform": "switch2",
       "slug": "the-legend-of-zelda-tears-of-the-kingdom-nintendo-switch-2-edition"
-    },
-    {
-      "title": "Kirby and the Forgotten Land – Nintendo Switch 2 Edition",
-      "platform": "switch2",
-      "slug": "kirby-and-the-forgotten-land-nintendo-switch-2-edition"
-    },
-    {
-      "title": "Metroid Prime 4: Beyond",
-      "platform": "switch2",
-      "slug": "metroid-prime-4-beyond"
-    },
-    {
-      "title": "Nintendo Switch 2 Welcome Tour",
-      "platform": "switch2",
-      "slug": "nintendo-switch-2-welcome-tour"
-    },
-    {
-      "title": "Street Fighter 6",
-      "platform": "switch2",
-      "slug": "street-fighter-6"
-    },
-    {
-      "title": "Cyberpunk 2077: Ultimate Edition",
-      "platform": "switch2",
-      "slug": "cyberpunk-2077-ultimate-edition"
-    },
-    {
-      "title": "EA Sports FC 26",
-      "platform": "switch2",
-      "slug": "ea-sports-fc-26"
-    },
-    {
-      "title": "NBA 2K26",
-      "platform": "switch2",
-      "slug": "nba-2k26"
-    },
-    {
-      "title": "Hogwarts Legacy",
-      "platform": "switch2",
-      "slug": "hogwarts-legacy"
-    },
-    {
-      "title": "Final Fantasy VII Remake Intergrade",
-      "platform": "switch2",
-      "slug": "final-fantasy-vii-remake-intergrade"
     }
   ]
 }

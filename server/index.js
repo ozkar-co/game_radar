@@ -32,7 +32,29 @@ app.use('/api', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/games', gamesRoutes);
 
-app.use('/covers', express.static(BUNDLED_COVERS_DIR, { maxAge: '7d' }));
+const publicPath = path.join(ROOT, 'public');
+
+// Assets vivos desde public/ (titles.json, covers) — sin rebuild
+app.use(
+  '/covers',
+  express.static(BUNDLED_COVERS_DIR, {
+    maxAge: '7d',
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.json')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
+app.use(
+  express.static(publicPath, {
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.json')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 const distPath = path.join(ROOT, 'dist');
 app.use(express.static(distPath));

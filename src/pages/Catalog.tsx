@@ -197,7 +197,7 @@ export default function Catalog({ user }: Props) {
   )
 }
 
-type CatalogEntry = { title: string; platform: 'switch1' | 'switch2'; slug: string }
+type TitleEntry = { title: string; platform: 'switch1' | 'switch2' }
 
 function AddGameModal({
   onClose,
@@ -208,20 +208,21 @@ function AddGameModal({
 }) {
   const [title, setTitle] = useState('')
   const [platform, setPlatform] = useState<'switch1' | 'switch2'>('switch1')
-  const [catalog, setCatalog] = useState<CatalogEntry[]>([])
+  const [titles, setTitles] = useState<TitleEntry[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    fetch('/covers/catalog.json')
+    // Servido desde public/titles.json en vivo (sin rebuild)
+    fetch('/titles.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { games: [] }))
-      .then((data) => setCatalog(Array.isArray(data.games) ? data.games : []))
-      .catch(() => setCatalog([]))
+      .then((data) => setTitles(Array.isArray(data.games) ? data.games : []))
+      .catch(() => setTitles([]))
   }, [])
 
   function onTitleChange(value: string) {
     setTitle(value)
-    const hit = catalog.find(
+    const hit = titles.find(
       (g) => g.title.toLowerCase() === value.trim().toLowerCase()
     )
     if (hit) setPlatform(hit.platform)
@@ -262,8 +263,8 @@ function AddGameModal({
             required
           />
           <datalist id="popular-games">
-            {catalog.map((g) => (
-              <option key={g.slug} value={g.title} />
+            {titles.map((g) => (
+              <option key={`${g.platform}:${g.title}`} value={g.title} />
             ))}
           </datalist>
         </label>
