@@ -134,8 +134,16 @@ router.post('/:id/assign', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'ownerUserId requerido' });
   }
 
-  const game = getDb().prepare('SELECT id FROM games WHERE id = ?').get(gameId);
+  const game = getDb()
+    .prepare('SELECT id, owner_user_id FROM games WHERE id = ?')
+    .get(gameId);
   if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
+
+  // Misma persona que ya lo tiene: no historial ni reset de "desde hace"
+  if (game.owner_user_id === ownerUserId) {
+    const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
+    return res.json({ game: mapGame(row) });
+  }
 
   const owner = getDb()
     .prepare('SELECT id FROM users WHERE id = ?')
