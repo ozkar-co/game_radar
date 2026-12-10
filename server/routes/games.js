@@ -1,0 +1,194 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { Router } from 'express';
+import { requireAuth } from '../auth.js';
+import { COVERS_DIR, getDb, withTransaction } from '../db.js';
+import { heldForLabel } from '../heldFor.js';
+
+const router = Router();
+
+function mapGame(row) {
+  const hasOwner = row.owner_user_id != null;
+  return {
+    id: row.id,
+    title: row.title,
+    platform: row.platform,
+    coverUrl: row.cover_path ? `/covers/${path.basename(row.cover_path)}` : null,
+    owner: hasOwner
+      ? { id: row.owner_user_id, displayName: row.owner_display_name }
+      : null,
+    assignedAt: row.assigned_at,
+    heldFor: hasOwner
+      ? heldForLabel(row.assigned_at, row.history_count === 1)
+      : null,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    historyCount: row.history_count,
+  };
+}
+
+const gameSelect = `
+  SELECT g.*,
+         ou.display_name AS owner_display_name,
+         (SELECT COUNT(*) FROM ownership_history h WHERE h.game_id = g.id) AS history_count
+  FROM games g
+  LEFT JOIN users ou ON ou.id = g.owner_user_id
+`;
+
+router.get('/', requireAuth, (req, res) => {
+  const q = String(req.query.q || '').trim();
+  let rows;
+  if (q) {
+    rows = getDb()
+      .prepare(
+        `${gameSelect}
+         WHERE g.title LIKE ? COLLATE NOCASE
+         ORDER BY (g.owner_user_id IS NULL), g.title COLLATE NOCASE`
+      )
+      .all(`%${q}%`);
+  } else {
+    rows = getDb()
+      .prepare(
+        `${gameSelect}
+         ORDER BY (g.owner_user_id IS NULL), g.title COLLATE NOCASE`
+      )
+      .all();
+  }
+  res.json({ games: rows.map(mapGame) });
+});
+
+router.post('/', requireAuth, async (req, res) => {
+  const { title, platform, coverUrl } = req.body || {};
+  if (!title?.trim()) {
+    return res.status(400).json({ error: 'title requerido' });
+  }
+  if (platform !== 'switch1' && platform !== 'switch2') {
+    return res.status(400).json({ error: 'platform debe ser switch1 o switch2' });
+  }
+
+  const result = getDb()
+    .prepare(
+      `INSERT INTO games (title, platform, created_by)
+       VALUES (?, ?, ?)`
+    )
+    .run(String(title).trim(), platform, req.session.userId);
+
+  const gameId = Number(result.lastInsertRowid);
+
+  if (coverUrl && String(coverUrl).trim()) {
+    try {
+      const coverPath = await downloadCover(String(coverUrl).trim(), gameId);
+      getDb()
+        .prepare('UPDATE games SET cover_path = ? WHERE id = ?')
+        .run(coverPath, gameId);
+    } catch (err) {
+      console.warn('No se pudo descargar cover:', err.message);
+    }
+  }
+
+  const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
+  res.status(201).json({ game: mapGame(row) });
+});
+
+router.post('/:id/assign', requireAuth, (req, res) => {
+  const gameId = Number(req.params.id);
+  const ownerUserId = Number(req.body?.ownerUserId);
+  if (!ownerUserId) {
+    return res.status(400).json({ error: 'ownerUserId requerido' });
+  }
+
+  const game = getDb().prepare('SELECT id FROM games WHERE id = ?').get(gameId);
+  if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
+
+  const owner = getDb()
+    .prepare('SELECT id FROM users WHERE id = ?')
+    .get(ownerUserId);
+  if (!owner) return res.status(400).json({ error: 'Usuario dueño no existe' });
+
+  withTransaction(() => {
+    getDb()
+      .prepare(
+        `INSERT INTO ownership_history (game_id, owner_user_id, assigned_by)
+         VALUES (?, ?, ?)`
+      )
+      .run(gameId, ownerUserId, req.session.userId);
+
+    getDb()
+      .prepare(
+        `UPDATE games
+         SET owner_user_id = ?, assigned_at = datetime('now')
+         WHERE id = ?`
+      )
+      .run(ownerUserId, gameId);
+  });
+
+  const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
+  res.json({ game: mapGame(row) });
+});
+
+router.get('/:id/history', requireAuth, (req, res) => {
+  const gameId = Number(req.params.id);
+  const game = getDb().prepare('SELECT id, title FROM games WHERE id = ?').get(gameId);
+  if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
+
+  const rows = getDb()
+    .prepare(
+      `SELECT h.*,
+              ou.display_name AS owner_display_name,
+              ab.display_name AS assigned_by_display_name
+       FROM ownership_history h
+       JOIN users ou ON ou.id = h.owner_user_id
+       JOIN users ab ON ab.id = h.assigned_by
+       WHERE h.game_id = ?
+       ORDER BY h.id ASC`
+    )
+    .all(gameId);
+
+  const history = rows.map((r, index) => ({
+    id: r.id,
+    owner: { id: r.owner_user_id, displayName: r.owner_display_name },
+    assignedBy: {
+      id: r.assigned_by,
+      displayName: r.assigned_by_display_name,
+    },
+    assignedAt: r.assigned_at,
+    heldFor: heldForLabel(r.assigned_at, index === 0),
+    isFirst: index === 0,
+  }));
+
+  res.json({ gameId, title: game.title, history });
+});
+
+async function downloadCover(url, gameId) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('URL inválida');
+  }
+
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(10000),
+    headers: { 'User-Agent': 'game-radar/1.0' },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const contentType = res.headers.get('content-type') || '';
+  let ext = '.jpg';
+  if (contentType.includes('png')) ext = '.png';
+  else if (contentType.includes('webp')) ext = '.webp';
+  else if (contentType.includes('gif')) ext = '.gif';
+  else {
+    const fromPath = path.extname(parsed.pathname).toLowerCase();
+    if (['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fromPath)) {
+      ext = fromPath === '.jpeg' ? '.jpg' : fromPath;
+    }
+  }
+
+  const filename = `${gameId}${ext}`;
+  const dest = path.join(COVERS_DIR, filename);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > 5 * 1024 * 1024) throw new Error('Cover demasiado grande');
+  fs.writeFileSync(dest, buf);
+  return dest;
+}
+
+export default router;
