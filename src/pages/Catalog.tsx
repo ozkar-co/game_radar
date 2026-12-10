@@ -182,6 +182,10 @@ export default function Catalog({ user }: Props) {
               sortGames(prev.map((g) => (g.id === updated.id ? updated : g)))
             )
           }}
+          onGameDeleted={(id) => {
+            setGames((prev) => prev.filter((g) => g.id !== id))
+            setHistoryGame(null)
+          }}
         />
       )}
 
@@ -443,16 +447,20 @@ function HistoryModal({
   isSuperadmin,
   onClose,
   onGameUpdated,
+  onGameDeleted,
 }: {
   game: Game
   isSuperadmin: boolean
   onClose: () => void
   onGameUpdated: (game: Game) => void
+  onGameDeleted: (gameId: number) => void
 }) {
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null)
   const [pendingDelete, setPendingDelete] = useState<HistoryEntry | null>(null)
+  const [pendingDeleteGame, setPendingDeleteGame] = useState(false)
+  const [deleteGameBusy, setDeleteGameBusy] = useState(false)
 
   useEffect(() => {
     api
@@ -528,7 +536,16 @@ function HistoryModal({
               ))}
             </ol>
           )}
-          <div className="modal-actions">
+          <div className="modal-actions modal-actions-split">
+            {isSuperadmin && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setPendingDeleteGame(true)}
+              >
+                Borrar juego
+              </button>
+            )}
             <button type="button" className="btn btn-plastic" onClick={onClose}>
               Cerrar
             </button>
@@ -544,6 +561,29 @@ function HistoryModal({
           busy={busyId != null}
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => void confirmDelete()}
+        />
+      )}
+
+      {pendingDeleteGame && (
+        <ConfirmModal
+          title="Borrar juego"
+          message={`Se eliminará «${game.title}» y todo su historial. No se puede deshacer.`}
+          confirmLabel={deleteGameBusy ? 'Borrando…' : 'Borrar juego'}
+          busy={deleteGameBusy}
+          onCancel={() => setPendingDeleteGame(false)}
+          onConfirm={async () => {
+            setDeleteGameBusy(true)
+            setError('')
+            try {
+              await api.deleteGame(game.id)
+              onGameDeleted(game.id)
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Error al borrar')
+              setPendingDeleteGame(false)
+            } finally {
+              setDeleteGameBusy(false)
+            }
+          }}
         />
       )}
     </>

@@ -85,4 +85,6 @@ export const api = {
       `/api/games/${gameId}/history/${historyId}`,
       { method: 'DELETE' }
     ),
+  deleteGame: (gameId: number) =>
+    request<{ ok: boolean }>(`/api/games/${gameId}`, { method: 'DELETE' }),
 }

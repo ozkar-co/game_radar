@@ -113,6 +113,21 @@ router.post('/:id/assign', requireAuth, (req, res) => {
   res.json({ game: mapGame(row) });
 });
 
+router.delete('/:id', requireSuperadmin, (req, res) => {
+  const gameId = Number(req.params.id);
+  const game = getDb().prepare('SELECT id FROM games WHERE id = ?').get(gameId);
+  if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
+
+  withTransaction(() => {
+    getDb()
+      .prepare('DELETE FROM ownership_history WHERE game_id = ?')
+      .run(gameId);
+    getDb().prepare('DELETE FROM games WHERE id = ?').run(gameId);
+  });
+
+  res.json({ ok: true });
+});
+
 router.get('/:id/history', requireAuth, (req, res) => {
   const gameId = Number(req.params.id);
   const game = getDb().prepare('SELECT id, title FROM games WHERE id = ?').get(gameId);
