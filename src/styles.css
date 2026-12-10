@@ -319,11 +319,20 @@ select {
 }
 
 .search-wrap {
-  flex: 1 1 16rem;
+  flex: 1 1 14rem;
 }
 
 .search-input {
   font-size: 1.05rem;
+}
+
+.owner-filter-wrap {
+  flex: 0 1 14rem;
+}
+
+.owner-filter {
+  width: 100%;
+  font-size: 0.95rem;
 }
 
 .toolbar-meta {

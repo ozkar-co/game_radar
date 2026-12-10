@@ -49,9 +49,16 @@ export default function Catalog({ user }: Props) {
   const [historyGame, setHistoryGame] = useState<Game | null>(null)
   const [claimGame, setClaimGame] = useState<Game | null>(null)
   const [claimBusy, setClaimBusy] = useState(false)
-  const [copyBusyId, setCopyBusyId] = useState<number | null>(null)
+  const [ownerFilter, setOwnerFilter] = useState('all')
 
   const copyIndexById = useMemo(() => buildCopyIndex(games), [games])
+
+  const visibleGames = useMemo(() => {
+    if (ownerFilter === 'all') return games
+    if (ownerFilter === 'none') return games.filter((g) => !g.owner)
+    const ownerId = Number(ownerFilter)
+    return games.filter((g) => g.owner?.id === ownerId)
+  }, [games, ownerFilter])
 
   async function load(q = query) {
     try {
@@ -79,25 +86,17 @@ export default function Catalog({ user }: Props) {
   }, [query])
 
   const ownedCount = useMemo(
-    () => games.filter((g) => g.owner).length,
-    [games]
+    () => visibleGames.filter((g) => g.owner).length,
+    [visibleGames]
   )
 
-  async function addCopy(game: Game) {
-    setCopyBusyId(game.id)
-    setError('')
-    try {
-      const { game: created } = await api.createGame({
-        title: game.title,
-        platform: game.platform,
-      })
-      setGames((prev) => sortGames([...prev, created]))
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al añadir copia')
-    } finally {
-      setCopyBusyId(null)
-    }
-  }
+  const ownerOptions = useMemo(
+    () =>
+      [...users].sort((a, b) =>
+        a.displayName.localeCompare(b.displayName, 'es')
+      ),
+    [users]
+  )
 
   return (
     <main className="catalog">
@@ -114,9 +113,28 @@ export default function Catalog({ user }: Props) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
+        <div className="owner-filter-wrap">
+          <label className="sr-only" htmlFor="owner-filter">
+            Filtrar por dueño
+          </label>
+          <select
+            id="owner-filter"
+            className="owner-filter"
+            value={ownerFilter}
+            onChange={(e) => setOwnerFilter(e.target.value)}
+          >
+            <option value="all">Quién lo tiene: todos</option>
+            <option value="none">Sin dueño</option>
+            {ownerOptions.map((u) => (
+              <option key={u.id} value={String(u.id)}>
+                {u.displayName}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="toolbar-meta">
           <span className="stat-pill">
-            {ownedCount}/{games.length} con dueño
+            {ownedCount}/{visibleGames.length} con dueño
           </span>
           <button
             type="button"
@@ -131,12 +149,14 @@ export default function Catalog({ user }: Props) {
       {error && <p className="error-banner">{error}</p>}
 
       <section className="game-grid">
-        {games.length === 0 ? (
+        {visibleGames.length === 0 ? (
           <p className="empty-state">
-            No hay juegos todavía. Añade el primero.
+            {games.length === 0
+              ? 'No hay juegos todavía. Añade el primero.'
+              : 'Ningún juego con ese filtro.'}
           </p>
         ) : (
-          games.map((game) => {
+          visibleGames.map((game) => {
             const copyN = copyIndexById.get(game.id)
             return (
               <article
@@ -198,14 +218,6 @@ export default function Catalog({ user }: Props) {
                       onClick={() => setHistoryGame(game)}
                     >
                       Historial
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      disabled={copyBusyId === game.id}
-                      onClick={() => void addCopy(game)}
-                    >
-                      {copyBusyId === game.id ? 'Añadiendo…' : 'Otra copia'}
                     </button>
                   </div>
                 </div>
