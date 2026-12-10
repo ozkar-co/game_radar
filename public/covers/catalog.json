@@ -47,6 +47,11 @@
       "slug": "pokemon-legends-arceus"
     },
     {
+      "title": "Pokémon Legends: Z-A",
+      "platform": "switch1",
+      "slug": "pokemon-legends-z-a"
+    },
+    {
       "title": "Pokémon Sword",
       "platform": "switch1",
       "slug": "pokemon-sword"
@@ -137,21 +142,6 @@
       "slug": "luigis-mansion-3"
     },
     {
-      "title": "Mario Tennis Aces",
-      "platform": "switch1",
-      "slug": "mario-tennis-aces"
-    },
-    {
-      "title": "Mario Golf: Super Rush",
-      "platform": "switch1",
-      "slug": "mario-golf-super-rush"
-    },
-    {
-      "title": "Mario Strikers: Battle League",
-      "platform": "switch1",
-      "slug": "mario-strikers-battle-league"
-    },
-    {
       "title": "Donkey Kong Country: Tropical Freeze",
       "platform": "switch1",
       "slug": "donkey-kong-country-tropical-freeze"
@@ -165,11 +155,6 @@
       "title": "Kirby's Return to Dream Land Deluxe",
       "platform": "switch1",
       "slug": "kirbys-return-to-dream-land-deluxe"
-    },
-    {
-      "title": "Kirby Star Allies",
-      "platform": "switch1",
-      "slug": "kirby-star-allies"
     },
     {
       "title": "Metroid Dread",
@@ -217,16 +202,6 @@
       "slug": "xenoblade-chronicles-3"
     },
     {
-      "title": "Astral Chain",
-      "platform": "switch1",
-      "slug": "astral-chain"
-    },
-    {
-      "title": "Bayonetta 2",
-      "platform": "switch1",
-      "slug": "bayonetta-2"
-    },
-    {
       "title": "Bayonetta 3",
       "platform": "switch1",
       "slug": "bayonetta-3"
@@ -245,11 +220,6 @@
       "title": "The Legend of Zelda: Echoes of Wisdom",
       "platform": "switch1",
       "slug": "the-legend-of-zelda-echoes-of-wisdom"
-    },
-    {
-      "title": "Hyrule Warriors: Definitive Edition",
-      "platform": "switch1",
-      "slug": "hyrule-warriors-definitive-edition"
     },
     {
       "title": "Hyrule Warriors: Age of Calamity",
@@ -277,54 +247,9 @@
       "slug": "nintendo-switch-sports"
     },
     {
-      "title": "1-2-Switch",
-      "platform": "switch1",
-      "slug": "1-2-switch"
-    },
-    {
-      "title": "Just Dance 2024 Edition",
-      "platform": "switch1",
-      "slug": "just-dance-2024-edition"
-    },
-    {
-      "title": "Arms",
-      "platform": "switch1",
-      "slug": "arms"
-    },
-    {
-      "title": "Snipperclips Plus",
-      "platform": "switch1",
-      "slug": "snipperclips-plus"
-    },
-    {
-      "title": "Captain Toad: Treasure Tracker",
-      "platform": "switch1",
-      "slug": "captain-toad-treasure-tracker"
-    },
-    {
       "title": "Yoshi's Crafted World",
       "platform": "switch1",
       "slug": "yoshis-crafted-world"
-    },
-    {
-      "title": "WarioWare: Get It Together!",
-      "platform": "switch1",
-      "slug": "warioware-get-it-together"
-    },
-    {
-      "title": "WarioWare: Move It!",
-      "platform": "switch1",
-      "slug": "warioware-move-it"
-    },
-    {
-      "title": "Advance Wars 1+2: Re-Boot Camp",
-      "platform": "switch1",
-      "slug": "advance-wars-1-2-re-boot-camp"
-    },
-    {
-      "title": "Triangle Strategy",
-      "platform": "switch1",
-      "slug": "triangle-strategy"
     },
     {
       "title": "Octopath Traveler",
@@ -337,64 +262,14 @@
       "slug": "octopath-traveler-ii"
     },
     {
-      "title": "Live A Live",
-      "platform": "switch1",
-      "slug": "live-a-live"
-    },
-    {
-      "title": "Bravely Default II",
-      "platform": "switch1",
-      "slug": "bravely-default-ii"
-    },
-    {
-      "title": "Dragon Quest XI S: Echoes of an Elusive Age - Definitive Edition",
-      "platform": "switch1",
-      "slug": "dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"
-    },
-    {
-      "title": "Dragon Quest Builders 2",
-      "platform": "switch1",
-      "slug": "dragon-quest-builders-2"
-    },
-    {
-      "title": "Ni no Kuni: Wrath of the White Witch",
-      "platform": "switch1",
-      "slug": "ni-no-kuni-wrath-of-the-white-witch"
-    },
-    {
-      "title": "Ni no Kuni II: Revenant Kingdom",
-      "platform": "switch1",
-      "slug": "ni-no-kuni-ii-revenant-kingdom"
-    },
-    {
       "title": "Persona 5 Royal",
       "platform": "switch1",
       "slug": "persona-5-royal"
     },
     {
-      "title": "Persona 3 Reload",
-      "platform": "switch1",
-      "slug": "persona-3-reload"
-    },
-    {
-      "title": "Shin Megami Tensei V",
-      "platform": "switch1",
-      "slug": "shin-megami-tensei-v"
-    },
-    {
       "title": "Shin Megami Tensei V: Vengeance",
       "platform": "switch1",
       "slug": "shin-megami-tensei-v-vengeance"
-    },
-    {
-      "title": "The World Ends with You: Final Remix",
-      "platform": "switch1",
-      "slug": "the-world-ends-with-you-final-remix"
-    },
-    {
-      "title": "Neo: The World Ends with You",
-      "platform": "switch1",
-      "slug": "neo-the-world-ends-with-you"
     },
     {
       "title": "Cuphead",
@@ -407,19 +282,9 @@
       "slug": "hades"
     },
     {
-      "title": "Celeste",
-      "platform": "switch1",
-      "slug": "celeste"
-    },
-    {
       "title": "Hollow Knight",
       "platform": "switch1",
       "slug": "hollow-knight"
-    },
-    {
-      "title": "Dead Cells",
-      "platform": "switch1",
-      "slug": "dead-cells"
     },
     {
       "title": "Stardew Valley",
@@ -432,49 +297,14 @@
       "slug": "minecraft"
     },
     {
-      "title": "Among Us",
-      "platform": "switch1",
-      "slug": "among-us"
-    },
-    {
-      "title": "Overcooked! All You Can Eat",
-      "platform": "switch1",
-      "slug": "overcooked-all-you-can-eat"
-    },
-    {
       "title": "It Takes Two",
       "platform": "switch1",
       "slug": "it-takes-two"
     },
     {
-      "title": "Untitled Goose Game",
-      "platform": "switch1",
-      "slug": "untitled-goose-game"
-    },
-    {
-      "title": "Ori and the Blind Forest: Definitive Edition",
-      "platform": "switch1",
-      "slug": "ori-and-the-blind-forest-definitive-edition"
-    },
-    {
-      "title": "Ori and the Will of the Wisps",
-      "platform": "switch1",
-      "slug": "ori-and-the-will-of-the-wisps"
-    },
-    {
       "title": "The Witcher 3: Wild Hunt — Complete Edition",
       "platform": "switch1",
       "slug": "the-witcher-3-wild-hunt-complete-edition"
-    },
-    {
-      "title": "Doom Eternal",
-      "platform": "switch1",
-      "slug": "doom-eternal"
-    },
-    {
-      "title": "Doom (2016)",
-      "platform": "switch1",
-      "slug": "doom-2016"
     },
     {
       "title": "Skyrim",
@@ -487,9 +317,24 @@
       "slug": "resident-evil-4"
     },
     {
-      "title": "Donkey Kong Bananza",
-      "platform": "switch2",
-      "slug": "donkey-kong-bananza"
+      "title": "Dragon Quest XI S: Echoes of an Elusive Age - Definitive Edition",
+      "platform": "switch1",
+      "slug": "dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition"
+    },
+    {
+      "title": "Dragon Quest I & II HD-2D Remake",
+      "platform": "switch1",
+      "slug": "dragon-quest-i-and-ii-hd-2d-remake"
+    },
+    {
+      "title": "Super Mario Galaxy",
+      "platform": "switch1",
+      "slug": "super-mario-galaxy"
+    },
+    {
+      "title": "Super Mario Galaxy 2",
+      "platform": "switch1",
+      "slug": "super-mario-galaxy-2"
     },
     {
       "title": "Mario Kart World",
@@ -497,9 +342,99 @@
       "slug": "mario-kart-world"
     },
     {
-      "title": "The Legend of Zelda: Breath of the Wild (Switch 2 Edition)",
+      "title": "Donkey Kong Bananza",
       "platform": "switch2",
-      "slug": "the-legend-of-zelda-breath-of-the-wild-switch-2-edition"
+      "slug": "donkey-kong-bananza"
+    },
+    {
+      "title": "Pokémon Legends: Z-A – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "pokemon-legends-z-a-nintendo-switch-2-edition"
+    },
+    {
+      "title": "Pokémon Pokopia",
+      "platform": "switch2",
+      "slug": "pokemon-pokopia"
+    },
+    {
+      "title": "Splatoon Raiders",
+      "platform": "switch2",
+      "slug": "splatoon-raiders"
+    },
+    {
+      "title": "Kirby Air Riders",
+      "platform": "switch2",
+      "slug": "kirby-air-riders"
+    },
+    {
+      "title": "Fire Emblem: Fortune's Weave",
+      "platform": "switch2",
+      "slug": "fire-emblem-fortunes-weave"
+    },
+    {
+      "title": "Super Mario Party Jamboree – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "super-mario-party-jamboree-nintendo-switch-2-edition"
+    },
+    {
+      "title": "Star Fox",
+      "platform": "switch2",
+      "slug": "star-fox"
+    },
+    {
+      "title": "The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "the-legend-of-zelda-breath-of-the-wild-nintendo-switch-2-edition"
+    },
+    {
+      "title": "The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "the-legend-of-zelda-tears-of-the-kingdom-nintendo-switch-2-edition"
+    },
+    {
+      "title": "Kirby and the Forgotten Land – Nintendo Switch 2 Edition",
+      "platform": "switch2",
+      "slug": "kirby-and-the-forgotten-land-nintendo-switch-2-edition"
+    },
+    {
+      "title": "Metroid Prime 4: Beyond",
+      "platform": "switch2",
+      "slug": "metroid-prime-4-beyond"
+    },
+    {
+      "title": "Nintendo Switch 2 Welcome Tour",
+      "platform": "switch2",
+      "slug": "nintendo-switch-2-welcome-tour"
+    },
+    {
+      "title": "Street Fighter 6",
+      "platform": "switch2",
+      "slug": "street-fighter-6"
+    },
+    {
+      "title": "Cyberpunk 2077: Ultimate Edition",
+      "platform": "switch2",
+      "slug": "cyberpunk-2077-ultimate-edition"
+    },
+    {
+      "title": "EA Sports FC 26",
+      "platform": "switch2",
+      "slug": "ea-sports-fc-26"
+    },
+    {
+      "title": "NBA 2K26",
+      "platform": "switch2",
+      "slug": "nba-2k26"
+    },
+    {
+      "title": "Hogwarts Legacy",
+      "platform": "switch2",
+      "slug": "hogwarts-legacy"
+    },
+    {
+      "title": "Final Fantasy VII Remake Intergrade",
+      "platform": "switch2",
+      "slug": "final-fantasy-vii-remake-intergrade"
     }
   ]
 }
