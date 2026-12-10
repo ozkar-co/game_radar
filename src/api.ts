@@ -75,4 +75,9 @@ export const api = {
     request<{ gameId: number; title: string; history: HistoryEntry[] }>(
       `/api/games/${gameId}/history`
     ),
+  deleteHistory: (gameId: number, historyId: number) =>
+    request<{ game: Game; history: HistoryEntry[] }>(
+      `/api/games/${gameId}/history/${historyId}`,
+      { method: 'DELETE' }
+    ),
 }

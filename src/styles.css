@@ -373,8 +373,14 @@ select {
   }
 }
 
-.game-card.has-owner {
+/* Borde por plataforma: Switch 1 azul, Switch 2 rojo */
+.game-card.plat-card-switch1 {
   outline: 4px solid var(--joy-b);
+  outline-offset: -1px;
+}
+
+.game-card.plat-card-switch2 {
+  outline: 4px solid var(--joy-r);
   outline-offset: -1px;
 }
 
@@ -408,13 +414,13 @@ select {
 }
 
 .plat-switch1 {
-  background: var(--joy-r);
-  color: #fff;
+  background: var(--joy-b);
+  color: #111;
 }
 
 .plat-switch2 {
-  background: var(--joy-b);
-  color: #111;
+  background: var(--joy-r);
+  color: #fff;
 }
 
 .game-title {
@@ -496,12 +502,24 @@ select {
 }
 
 .history-list li {
-  display: grid;
-  gap: 0.15rem;
   padding: 0.65rem 0.75rem;
   border: 3px solid #111;
   border-radius: 10px;
   background: #fff;
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .admin-page {

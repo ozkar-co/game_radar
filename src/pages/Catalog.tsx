@@ -91,7 +91,7 @@ export default function Catalog({ user }: Props) {
           games.map((game) => (
             <article
               key={game.id}
-              className={`game-card plastic-panel ${game.owner ? 'has-owner' : ''}`}
+              className={`game-card plastic-panel plat-card-${game.platform}${game.owner ? ' has-owner' : ''}`}
             >
               <div className="cover-frame">
                 <img
@@ -122,6 +122,10 @@ export default function Catalog({ user }: Props) {
                     type="button"
                     className="btn btn-plastic btn-sm"
                     onClick={async () => {
+                      const ok = window.confirm(
+                        `¿Confirmas que TÚ tienes «${game.title}»?`
+                      )
+                      if (!ok) return
                       try {
                         const { game: updated } = await api.assign(
                           game.id,
@@ -176,7 +180,6 @@ export default function Catalog({ user }: Props) {
         <AssignModal
           game={assignGame}
           users={users}
-          currentUserId={user.id}
           onClose={() => setAssignGame(null)}
           onAssigned={(updated) => {
             setGames((prev) =>
@@ -190,7 +193,13 @@ export default function Catalog({ user }: Props) {
       {historyGame && (
         <HistoryModal
           game={historyGame}
+          isSuperadmin={user.isSuperadmin}
           onClose={() => setHistoryGame(null)}
+          onGameUpdated={(updated) => {
+            setGames((prev) =>
+              sortGames(prev.map((g) => (g.id === updated.id ? updated : g)))
+            )
+          }}
         />
       )}
     </main>
@@ -296,24 +305,24 @@ function AddGameModal({
 function AssignModal({
   game,
   users,
-  currentUserId,
   onClose,
   onAssigned,
 }: {
   game: Game
   users: User[]
-  currentUserId: number
   onClose: () => void
   onAssigned: (game: Game) => void
 }) {
-  const [ownerUserId, setOwnerUserId] = useState(
-    String(users.find((u) => u.id !== currentUserId)?.id || users[0]?.id || '')
-  )
+  const [ownerUserId, setOwnerUserId] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (!ownerUserId) {
+      setError('Selecciona un usuario')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -343,6 +352,9 @@ function AssignModal({
             onChange={(e) => setOwnerUserId(e.target.value)}
             required
           >
+            <option value="" disabled>
+              Selecciona un usuario
+            </option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.displayName} (@{u.username})
@@ -354,7 +366,11 @@ function AssignModal({
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn-plastic" disabled={busy}>
+          <button
+            type="submit"
+            className="btn btn-plastic"
+            disabled={busy || !ownerUserId}
+          >
             {busy ? 'Registrando…' : 'Confirmar'}
           </button>
         </div>
@@ -365,13 +381,18 @@ function AssignModal({
 
 function HistoryModal({
   game,
+  isSuperadmin,
   onClose,
+  onGameUpdated,
 }: {
   game: Game
+  isSuperadmin: boolean
   onClose: () => void
+  onGameUpdated: (game: Game) => void
 }) {
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
   const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState<number | null>(null)
 
   useEffect(() => {
     api
@@ -381,6 +402,27 @@ function HistoryModal({
         setError(err instanceof Error ? err.message : 'Error historial')
       )
   }, [game.id])
+
+  async function removeEntry(entry: HistoryEntry) {
+    const ok = window.confirm(
+      `¿Eliminar del historial a ${entry.owner.displayName}?`
+    )
+    if (!ok) return
+    setBusyId(entry.id)
+    setError('')
+    try {
+      const { game: updated, history: next } = await api.deleteHistory(
+        game.id,
+        entry.id
+      )
+      setHistory(next)
+      onGameUpdated(updated)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al eliminar')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -399,14 +441,28 @@ function HistoryModal({
           <ol className="history-list">
             {history.map((h, i) => (
               <li key={h.id}>
-                <strong>{h.owner.displayName}</strong>
-                <span>
-                  desde hace: <em>{h.heldFor}</em>
-                </span>
-                <span className="muted">
-                  registrado por {h.assignedBy.displayName}
-                  {i === 0 ? ' · primera posesión' : ''}
-                </span>
+                <div className="history-row">
+                  <div className="history-text">
+                    <strong>{h.owner.displayName}</strong>
+                    <span>
+                      desde hace: <em>{h.heldFor}</em>
+                    </span>
+                    <span className="muted">
+                      registrado por {h.assignedBy.displayName}
+                      {i === 0 ? ' · primera posesión' : ''}
+                    </span>
+                  </div>
+                  {isSuperadmin && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={busyId === h.id}
+                      onClick={() => void removeEntry(h)}
+                    >
+                      Eliminar
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ol>

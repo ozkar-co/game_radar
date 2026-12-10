@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../auth.js';
+import { requireAuth, requireSuperadmin } from '../auth.js';
 import { getDb, withTransaction } from '../db.js';
 import { coverUrlForTitle } from '../covers.js';
 import { heldForLabel } from '../heldFor.js';
@@ -144,6 +144,82 @@ router.get('/:id/history', requireAuth, (req, res) => {
   }));
 
   res.json({ gameId, title: game.title, history });
+});
+
+router.delete('/:id/history/:historyId', requireSuperadmin, (req, res) => {
+  const gameId = Number(req.params.id);
+  const historyId = Number(req.params.historyId);
+
+  const entry = getDb()
+    .prepare(
+      'SELECT id FROM ownership_history WHERE id = ? AND game_id = ?'
+    )
+    .get(historyId, gameId);
+  if (!entry) {
+    return res.status(404).json({ error: 'Registro de historial no encontrado' });
+  }
+
+  withTransaction(() => {
+    getDb()
+      .prepare('DELETE FROM ownership_history WHERE id = ?')
+      .run(historyId);
+
+    const latest = getDb()
+      .prepare(
+        `SELECT owner_user_id, assigned_at
+         FROM ownership_history
+         WHERE game_id = ?
+         ORDER BY id DESC
+         LIMIT 1`
+      )
+      .get(gameId);
+
+    if (latest) {
+      getDb()
+        .prepare(
+          `UPDATE games
+           SET owner_user_id = ?, assigned_at = ?
+           WHERE id = ?`
+        )
+        .run(latest.owner_user_id, latest.assigned_at, gameId);
+    } else {
+      getDb()
+        .prepare(
+          `UPDATE games
+           SET owner_user_id = NULL, assigned_at = NULL
+           WHERE id = ?`
+        )
+        .run(gameId);
+    }
+  });
+
+  const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
+  const historyRows = getDb()
+    .prepare(
+      `SELECT h.*,
+              ou.display_name AS owner_display_name,
+              ab.display_name AS assigned_by_display_name
+       FROM ownership_history h
+       JOIN users ou ON ou.id = h.owner_user_id
+       JOIN users ab ON ab.id = h.assigned_by
+       WHERE h.game_id = ?
+       ORDER BY h.id ASC`
+    )
+    .all(gameId);
+
+  const history = historyRows.map((r, index) => ({
+    id: r.id,
+    owner: { id: r.owner_user_id, displayName: r.owner_display_name },
+    assignedBy: {
+      id: r.assigned_by,
+      displayName: r.assigned_by_display_name,
+    },
+    assignedAt: r.assigned_at,
+    heldFor: heldForLabel(r.assigned_at, index === 0),
+    isFirst: index === 0,
+  }));
+
+  res.json({ game: mapGame(row), history });
 });
 
 export default router;
