@@ -59,6 +59,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ password }),
     }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ ok: boolean }>('/api/users/me/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
   games: (q = '') =>
     request<{ games: Game[] }>(`/api/games${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   createGame: (body: { title: string; platform: string }) =>

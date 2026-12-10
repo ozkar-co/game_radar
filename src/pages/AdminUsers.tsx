@@ -114,10 +114,9 @@ export default function AdminUsers() {
             <li key={u.id}>
               <div>
                 <strong>{u.displayName}</strong>
-                <span className="muted">
-                  @{u.username}
-                  {u.isSuperadmin ? ' · Super Admin' : ''}
-                </span>
+                {u.isSuperadmin && (
+                  <span className="muted">Super Admin</span>
+                )}
               </div>
               <button
                 type="button"

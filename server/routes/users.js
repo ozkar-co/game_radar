@@ -52,6 +52,33 @@ router.post('/', requireSuperadmin, (req, res) => {
   }
 });
 
+router.post('/me/password', requireAuth, (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res
+      .status(400)
+      .json({ error: 'currentPassword y newPassword son requeridos' });
+  }
+  if (String(newPassword).length < 4) {
+    return res.status(400).json({ error: 'Password nueva demasiado corta' });
+  }
+
+  const row = getDb()
+    .prepare('SELECT * FROM users WHERE id = ?')
+    .get(req.session.userId);
+  if (!row) return res.status(401).json({ error: 'Sesión inválida' });
+
+  if (!bcrypt.compareSync(String(currentPassword), row.password_hash)) {
+    return res.status(401).json({ error: 'Contraseña actual incorrecta' });
+  }
+
+  const hash = bcrypt.hashSync(String(newPassword), 10);
+  getDb()
+    .prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+    .run(hash, row.id);
+  res.json({ ok: true });
+});
+
 router.post('/:id/reset-password', requireSuperadmin, (req, res) => {
   const id = Number(req.params.id);
   const { password } = req.body || {};

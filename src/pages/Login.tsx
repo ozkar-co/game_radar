@@ -26,7 +26,7 @@ export default function Login({ onLogin }: Props) {
   return (
     <div className="login-page">
       <div className="login-hero">
-        <p className="issue-stamp">ISSUE #01</p>
+        <p className="issue-stamp">{`OZKR's`}</p>
         <h1 className="login-brand">GAME RADAR</h1>
         <p className="login-sub">
           El fanzine de quién tiene el cartucho físico.

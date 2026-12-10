@@ -357,7 +357,7 @@ function AssignModal({
             </option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.displayName} (@{u.username})
+                {u.displayName}
               </option>
             ))}
           </select>
