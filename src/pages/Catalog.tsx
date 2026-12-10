@@ -20,6 +20,8 @@ export default function Catalog({ user }: Props) {
   const [showAdd, setShowAdd] = useState(false)
   const [assignGame, setAssignGame] = useState<Game | null>(null)
   const [historyGame, setHistoryGame] = useState<Game | null>(null)
+  const [claimGame, setClaimGame] = useState<Game | null>(null)
+  const [claimBusy, setClaimBusy] = useState(false)
 
   async function load(q = query) {
     try {
@@ -121,27 +123,7 @@ export default function Catalog({ user }: Props) {
                   <button
                     type="button"
                     className="btn btn-plastic btn-sm"
-                    onClick={async () => {
-                      const ok = window.confirm(
-                        `¿Confirmas que TÚ tienes «${game.title}»?`
-                      )
-                      if (!ok) return
-                      try {
-                        const { game: updated } = await api.assign(
-                          game.id,
-                          user.id
-                        )
-                        setGames((prev) =>
-                          sortGames(
-                            prev.map((g) => (g.id === updated.id ? updated : g))
-                          )
-                        )
-                      } catch (err) {
-                        setError(
-                          err instanceof Error ? err.message : 'Error al asignar'
-                        )
-                      }
-                    }}
+                    onClick={() => setClaimGame(game)}
                   >
                     Yo lo tengo
                   </button>
@@ -202,7 +184,84 @@ export default function Catalog({ user }: Props) {
           }}
         />
       )}
+
+      {claimGame && (
+        <ConfirmModal
+          title="¿Lo tienes tú?"
+          message={`Se registrará que tú tienes «${claimGame.title}».`}
+          confirmLabel={claimBusy ? 'Registrando…' : 'Sí, lo tengo'}
+          busy={claimBusy}
+          onCancel={() => setClaimGame(null)}
+          onConfirm={async () => {
+            setClaimBusy(true)
+            setError('')
+            try {
+              const { game: updated } = await api.assign(claimGame.id, user.id)
+              setGames((prev) =>
+                sortGames(prev.map((g) => (g.id === updated.id ? updated : g)))
+              )
+              setClaimGame(null)
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Error al asignar')
+              setClaimGame(null)
+            } finally {
+              setClaimBusy(false)
+            }
+          }}
+        />
+      )}
     </main>
+  )
+}
+
+function ConfirmModal({
+  title,
+  message,
+  confirmLabel = 'Confirmar',
+  cancelLabel = 'Cancelar',
+  busy = false,
+  onConfirm,
+  onCancel,
+}: {
+  title: string
+  message: string
+  confirmLabel?: string
+  cancelLabel?: string
+  busy?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div
+        className="modal plastic-panel confirm-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+      >
+        <h2 id="confirm-title">{title}</h2>
+        <p className="confirm-message">{message}</p>
+        <div className="modal-actions">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className="btn btn-plastic"
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -393,6 +452,7 @@ function HistoryModal({
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<HistoryEntry | null>(null)
 
   useEffect(() => {
     api
@@ -403,11 +463,9 @@ function HistoryModal({
       )
   }, [game.id])
 
-  async function removeEntry(entry: HistoryEntry) {
-    const ok = window.confirm(
-      `¿Eliminar del historial a ${entry.owner.displayName}?`
-    )
-    if (!ok) return
+  async function confirmDelete() {
+    if (!pendingDelete) return
+    const entry = pendingDelete
     setBusyId(entry.id)
     setError('')
     try {
@@ -417,62 +475,77 @@ function HistoryModal({
       )
       setHistory(next)
       onGameUpdated(updated)
+      setPendingDelete(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al eliminar')
+      setPendingDelete(null)
     } finally {
       setBusyId(null)
     }
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal plastic-panel history-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2>Historial</h2>
-        <p className="modal-game">{game.title}</p>
-        {error && <p className="error-banner">{error}</p>}
-        {!history && !error && <p>Cargando…</p>}
-        {history && history.length === 0 && (
-          <p className="muted">Todavía no hay posesiones.</p>
-        )}
-        {history && history.length > 0 && (
-          <ol className="history-list">
-            {history.map((h, i) => (
-              <li key={h.id}>
-                <div className="history-row">
-                  <div className="history-text">
-                    <strong>{h.owner.displayName}</strong>
-                    <span>
-                      desde hace: <em>{h.heldFor}</em>
-                    </span>
-                    <span className="muted">
-                      registrado por {h.assignedBy.displayName}
-                      {i === 0 ? ' · primera posesión' : ''}
-                    </span>
+    <>
+      <div className="modal-backdrop" onClick={onClose}>
+        <div
+          className="modal plastic-panel history-modal"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <h2>Historial</h2>
+          <p className="modal-game">{game.title}</p>
+          {error && <p className="error-banner">{error}</p>}
+          {!history && !error && <p>Cargando…</p>}
+          {history && history.length === 0 && (
+            <p className="muted">Todavía no hay posesiones.</p>
+          )}
+          {history && history.length > 0 && (
+            <ol className="history-list">
+              {history.map((h, i) => (
+                <li key={h.id}>
+                  <div className="history-row">
+                    <div className="history-text">
+                      <strong>{h.owner.displayName}</strong>
+                      <span>
+                        desde hace: <em>{h.heldFor}</em>
+                      </span>
+                      <span className="muted">
+                        registrado por {h.assignedBy.displayName}
+                        {i === 0 ? ' · primera posesión' : ''}
+                      </span>
+                    </div>
+                    {isSuperadmin && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm history-delete"
+                        disabled={busyId === h.id}
+                        onClick={() => setPendingDelete(h)}
+                      >
+                        Eliminar
+                      </button>
+                    )}
                   </div>
-                  {isSuperadmin && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      disabled={busyId === h.id}
-                      onClick={() => void removeEntry(h)}
-                    >
-                      Eliminar
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        <div className="modal-actions">
-          <button type="button" className="btn btn-plastic" onClick={onClose}>
-            Cerrar
-          </button>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="modal-actions">
+            <button type="button" className="btn btn-plastic" onClick={onClose}>
+              Cerrar
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {pendingDelete && (
+        <ConfirmModal
+          title="Eliminar registro"
+          message={`Se quitará del historial la posesión de ${pendingDelete.owner.displayName}.`}
+          confirmLabel={busyId ? 'Eliminando…' : 'Eliminar'}
+          busy={busyId != null}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={() => void confirmDelete()}
+        />
+      )}
+    </>
   )
 }
