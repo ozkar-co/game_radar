@@ -8,6 +8,7 @@ const router = Router();
 
 function mapGame(row) {
   const hasOwner = row.owner_user_id != null;
+  const hasOriginal = row.original_owner_user_id != null;
   return {
     id: row.id,
     title: row.title,
@@ -15,6 +16,12 @@ function mapGame(row) {
     coverUrl: coverUrlForTitle(row.title),
     owner: hasOwner
       ? { id: row.owner_user_id, displayName: row.owner_display_name }
+      : null,
+    originalOwner: hasOriginal
+      ? {
+          id: row.original_owner_user_id,
+          displayName: row.original_owner_display_name,
+        }
       : null,
     assignedAt: row.assigned_at,
     heldFor: hasOwner
@@ -26,12 +33,55 @@ function mapGame(row) {
   };
 }
 
+function mapHistoryRows(rows) {
+  let possessionIndex = 0;
+  return rows.map((r) => {
+    const kind = r.kind || 'possession';
+    const isOriginal = kind === 'original';
+    const isFirstPossession = !isOriginal && possessionIndex === 0;
+    if (!isOriginal) possessionIndex += 1;
+    return {
+      id: r.id,
+      kind,
+      owner: { id: r.owner_user_id, displayName: r.owner_display_name },
+      assignedBy: {
+        id: r.assigned_by,
+        displayName: r.assigned_by_display_name,
+      },
+      assignedAt: r.assigned_at,
+      heldFor: isOriginal
+        ? null
+        : heldForLabel(r.assigned_at, isFirstPossession),
+      isFirst: isFirstPossession,
+    };
+  });
+}
+
+function loadHistory(gameId) {
+  return getDb()
+    .prepare(
+      `SELECT h.*,
+              ou.display_name AS owner_display_name,
+              ab.display_name AS assigned_by_display_name
+       FROM ownership_history h
+       JOIN users ou ON ou.id = h.owner_user_id
+       JOIN users ab ON ab.id = h.assigned_by
+       WHERE h.game_id = ?
+       ORDER BY h.id ASC`
+    )
+    .all(gameId);
+}
+
 const gameSelect = `
   SELECT g.*,
          ou.display_name AS owner_display_name,
-         (SELECT COUNT(*) FROM ownership_history h WHERE h.game_id = g.id) AS history_count
+         oo.display_name AS original_owner_display_name,
+         (SELECT COUNT(*) FROM ownership_history h
+           WHERE h.game_id = g.id
+             AND IFNULL(h.kind, 'possession') = 'possession') AS history_count
   FROM games g
   LEFT JOIN users ou ON ou.id = g.owner_user_id
+  LEFT JOIN users oo ON oo.id = g.original_owner_user_id
 `;
 
 router.get('/', requireAuth, (req, res) => {
@@ -95,8 +145,8 @@ router.post('/:id/assign', requireAuth, (req, res) => {
   withTransaction(() => {
     getDb()
       .prepare(
-        `INSERT INTO ownership_history (game_id, owner_user_id, assigned_by)
-         VALUES (?, ?, ?)`
+        `INSERT INTO ownership_history (game_id, owner_user_id, assigned_by, kind)
+         VALUES (?, ?, ?, 'possession')`
       )
       .run(gameId, ownerUserId, req.session.userId);
 
@@ -111,6 +161,42 @@ router.post('/:id/assign', requireAuth, (req, res) => {
 
   const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
   res.json({ game: mapGame(row) });
+});
+
+router.post('/:id/claim-original', requireAuth, (req, res) => {
+  const gameId = Number(req.params.id);
+  const userId = req.session.userId;
+
+  const game = getDb()
+    .prepare('SELECT id, original_owner_user_id FROM games WHERE id = ?')
+    .get(gameId);
+  if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
+  if (game.original_owner_user_id != null) {
+    return res
+      .status(409)
+      .json({ error: 'Este juego ya tiene dueño original' });
+  }
+
+  withTransaction(() => {
+    getDb()
+      .prepare(
+        `INSERT INTO ownership_history (game_id, owner_user_id, assigned_by, kind)
+         VALUES (?, ?, ?, 'original')`
+      )
+      .run(gameId, userId, userId);
+
+    getDb()
+      .prepare(
+        `UPDATE games SET original_owner_user_id = ? WHERE id = ?`
+      )
+      .run(userId, gameId);
+  });
+
+  const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
+  res.json({
+    game: mapGame(row),
+    history: mapHistoryRows(loadHistory(gameId)),
+  });
 });
 
 router.delete('/:id', requireSuperadmin, (req, res) => {
@@ -133,32 +219,11 @@ router.get('/:id/history', requireAuth, (req, res) => {
   const game = getDb().prepare('SELECT id, title FROM games WHERE id = ?').get(gameId);
   if (!game) return res.status(404).json({ error: 'Juego no encontrado' });
 
-  const rows = getDb()
-    .prepare(
-      `SELECT h.*,
-              ou.display_name AS owner_display_name,
-              ab.display_name AS assigned_by_display_name
-       FROM ownership_history h
-       JOIN users ou ON ou.id = h.owner_user_id
-       JOIN users ab ON ab.id = h.assigned_by
-       WHERE h.game_id = ?
-       ORDER BY h.id ASC`
-    )
-    .all(gameId);
-
-  const history = rows.map((r, index) => ({
-    id: r.id,
-    owner: { id: r.owner_user_id, displayName: r.owner_display_name },
-    assignedBy: {
-      id: r.assigned_by,
-      displayName: r.assigned_by_display_name,
-    },
-    assignedAt: r.assigned_at,
-    heldFor: heldForLabel(r.assigned_at, index === 0),
-    isFirst: index === 0,
-  }));
-
-  res.json({ gameId, title: game.title, history });
+  res.json({
+    gameId,
+    title: game.title,
+    history: mapHistoryRows(loadHistory(gameId)),
+  });
 });
 
 router.delete('/:id/history/:historyId', requireSuperadmin, (req, res) => {
@@ -167,74 +232,63 @@ router.delete('/:id/history/:historyId', requireSuperadmin, (req, res) => {
 
   const entry = getDb()
     .prepare(
-      'SELECT id FROM ownership_history WHERE id = ? AND game_id = ?'
+      'SELECT id, kind FROM ownership_history WHERE id = ? AND game_id = ?'
     )
     .get(historyId, gameId);
   if (!entry) {
     return res.status(404).json({ error: 'Registro de historial no encontrado' });
   }
 
+  const kind = entry.kind || 'possession';
+
   withTransaction(() => {
     getDb()
       .prepare('DELETE FROM ownership_history WHERE id = ?')
       .run(historyId);
 
-    const latest = getDb()
-      .prepare(
-        `SELECT owner_user_id, assigned_at
-         FROM ownership_history
-         WHERE game_id = ?
-         ORDER BY id DESC
-         LIMIT 1`
-      )
-      .get(gameId);
-
-    if (latest) {
+    if (kind === 'original') {
       getDb()
         .prepare(
-          `UPDATE games
-           SET owner_user_id = ?, assigned_at = ?
-           WHERE id = ?`
-        )
-        .run(latest.owner_user_id, latest.assigned_at, gameId);
-    } else {
-      getDb()
-        .prepare(
-          `UPDATE games
-           SET owner_user_id = NULL, assigned_at = NULL
-           WHERE id = ?`
+          `UPDATE games SET original_owner_user_id = NULL WHERE id = ?`
         )
         .run(gameId);
+    } else {
+      const latest = getDb()
+        .prepare(
+          `SELECT owner_user_id, assigned_at
+           FROM ownership_history
+           WHERE game_id = ?
+             AND IFNULL(kind, 'possession') = 'possession'
+           ORDER BY id DESC
+           LIMIT 1`
+        )
+        .get(gameId);
+
+      if (latest) {
+        getDb()
+          .prepare(
+            `UPDATE games
+             SET owner_user_id = ?, assigned_at = ?
+             WHERE id = ?`
+          )
+          .run(latest.owner_user_id, latest.assigned_at, gameId);
+      } else {
+        getDb()
+          .prepare(
+            `UPDATE games
+             SET owner_user_id = NULL, assigned_at = NULL
+             WHERE id = ?`
+          )
+          .run(gameId);
+      }
     }
   });
 
   const row = getDb().prepare(`${gameSelect} WHERE g.id = ?`).get(gameId);
-  const historyRows = getDb()
-    .prepare(
-      `SELECT h.*,
-              ou.display_name AS owner_display_name,
-              ab.display_name AS assigned_by_display_name
-       FROM ownership_history h
-       JOIN users ou ON ou.id = h.owner_user_id
-       JOIN users ab ON ab.id = h.assigned_by
-       WHERE h.game_id = ?
-       ORDER BY h.id ASC`
-    )
-    .all(gameId);
-
-  const history = historyRows.map((r, index) => ({
-    id: r.id,
-    owner: { id: r.owner_user_id, displayName: r.owner_display_name },
-    assignedBy: {
-      id: r.assigned_by,
-      displayName: r.assigned_by_display_name,
-    },
-    assignedAt: r.assigned_at,
-    heldFor: heldForLabel(r.assigned_at, index === 0),
-    isFirst: index === 0,
-  }));
-
-  res.json({ game: mapGame(row), history });
+  res.json({
+    game: mapGame(row),
+    history: mapHistoryRows(loadHistory(gameId)),
+  });
 });
 
 export default router;

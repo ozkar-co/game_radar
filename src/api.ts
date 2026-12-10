@@ -11,6 +11,7 @@ export type Game = {
   platform: 'switch1' | 'switch2'
   coverUrl: string | null
   owner: { id: number; displayName: string } | null
+  originalOwner: { id: number; displayName: string } | null
   assignedAt: string | null
   heldFor: string | null
   createdBy: number
@@ -20,10 +21,11 @@ export type Game = {
 
 export type HistoryEntry = {
   id: number
+  kind: 'possession' | 'original'
   owner: { id: number; displayName: string }
   assignedBy: { id: number; displayName: string }
   assignedAt: string
-  heldFor: string
+  heldFor: string | null
   isFirst: boolean
 }
 
@@ -76,6 +78,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ ownerUserId }),
     }),
+  claimOriginal: (gameId: number) =>
+    request<{ game: Game; history: HistoryEntry[] }>(
+      `/api/games/${gameId}/claim-original`,
+      { method: 'POST' }
+    ),
   history: (gameId: number) =>
     request<{ gameId: number; title: string; history: HistoryEntry[] }>(
       `/api/games/${gameId}/history`

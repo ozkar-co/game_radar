@@ -119,6 +119,11 @@ export default function Catalog({ user }: Props) {
                 ) : (
                   <p className="owner-line muted">Sin dueño registrado</p>
                 )}
+                {game.originalOwner && (
+                  <p className="owner-line original-line">
+                    Dueño original: <strong>{game.originalOwner.displayName}</strong>
+                  </p>
+                )}
                 <div className="card-actions">
                   <button
                     type="button"
@@ -178,6 +183,7 @@ export default function Catalog({ user }: Props) {
           isSuperadmin={user.isSuperadmin}
           onClose={() => setHistoryGame(null)}
           onGameUpdated={(updated) => {
+            setHistoryGame(updated)
             setGames((prev) =>
               sortGames(prev.map((g) => (g.id === updated.id ? updated : g)))
             )
@@ -483,6 +489,8 @@ function AssignModal({
   )
 }
 
+const CLAIM_VIDEO_ID = 'C5rYWDBhUBc'
+
 function HistoryModal({
   game,
   isSuperadmin,
@@ -502,6 +510,9 @@ function HistoryModal({
   const [pendingDelete, setPendingDelete] = useState<HistoryEntry | null>(null)
   const [pendingDeleteGame, setPendingDeleteGame] = useState(false)
   const [deleteGameBusy, setDeleteGameBusy] = useState(false)
+  const [pendingClaim, setPendingClaim] = useState(false)
+  const [claimBusy, setClaimBusy] = useState(false)
+  const [showClaimVideo, setShowClaimVideo] = useState(false)
 
   useEffect(() => {
     api
@@ -533,6 +544,8 @@ function HistoryModal({
     }
   }
 
+  const canClaimOriginal = !game.originalOwner
+
   return (
     <>
       <div className="modal-backdrop" onClick={onClose}>
@@ -542,25 +555,45 @@ function HistoryModal({
         >
           <h2>Historial</h2>
           <p className="modal-game">{game.title}</p>
+          {game.originalOwner && (
+            <p className="original-banner">
+              Dueño original: <strong>{game.originalOwner.displayName}</strong>
+            </p>
+          )}
           {error && <p className="error-banner">{error}</p>}
           {!history && !error && <p>Cargando…</p>}
           {history && history.length === 0 && (
-            <p className="muted">Todavía no hay posesiones.</p>
+            <p className="muted">Todavía no hay movimientos.</p>
           )}
           {history && history.length > 0 && (
             <ol className="history-list">
-              {history.map((h, i) => (
-                <li key={h.id}>
+              {history.map((h) => (
+                <li
+                  key={h.id}
+                  className={h.kind === 'original' ? 'history-original' : ''}
+                >
                   <div className="history-row">
                     <div className="history-text">
-                      <strong>{h.owner.displayName}</strong>
-                      <span>
-                        desde hace: <em>{h.heldFor}</em>
-                      </span>
-                      <span className="muted">
-                        registrado por {h.assignedBy.displayName}
-                        {i === 0 ? ' · primera posesión' : ''}
-                      </span>
+                      {h.kind === 'original' ? (
+                        <>
+                          <strong>{h.owner.displayName}</strong>
+                          <span>
+                            lo marcó como suyo
+                          </span>
+                          <span className="muted">dueño original</span>
+                        </>
+                      ) : (
+                        <>
+                          <strong>{h.owner.displayName}</strong>
+                          <span>
+                            desde hace: <em>{h.heldFor}</em>
+                          </span>
+                          <span className="muted">
+                            registrado por {h.assignedBy.displayName}
+                            {h.isFirst ? ' · primera posesión' : ''}
+                          </span>
+                        </>
+                      )}
                     </div>
                     {isSuperadmin && (
                       <button
@@ -578,15 +611,26 @@ function HistoryModal({
             </ol>
           )}
           <div className="modal-actions modal-actions-split">
-            {isSuperadmin && (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => setPendingDeleteGame(true)}
-              >
-                Borrar juego
-              </button>
-            )}
+            <div className="modal-actions-left">
+              {canClaimOriginal && (
+                <button
+                  type="button"
+                  className="btn btn-plastic"
+                  onClick={() => setPendingClaim(true)}
+                >
+                  Es mío
+                </button>
+              )}
+              {isSuperadmin && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setPendingDeleteGame(true)}
+                >
+                  Borrar juego
+                </button>
+              )}
+            </div>
             <button type="button" className="btn btn-plastic" onClick={onClose}>
               Cerrar
             </button>
@@ -594,10 +638,50 @@ function HistoryModal({
         </div>
       </div>
 
+      {pendingClaim && (
+        <ConfirmModal
+          title="¿Es tuyo?"
+          message={`Vas a marcar «${game.title}» como tuyo (dueño original). Solo una persona puede hacerlo.`}
+          confirmLabel={claimBusy ? 'Marcando…' : 'Sí, es mío'}
+          busy={claimBusy}
+          onCancel={() => setPendingClaim(false)}
+          onConfirm={async () => {
+            setClaimBusy(true)
+            setError('')
+            try {
+              const { game: updated, history: next } = await api.claimOriginal(
+                game.id
+              )
+              setHistory(next)
+              onGameUpdated(updated)
+              setPendingClaim(false)
+              setShowClaimVideo(true)
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Error al marcar')
+              setPendingClaim(false)
+            } finally {
+              setClaimBusy(false)
+            }
+          }}
+        />
+      )}
+
+      {showClaimVideo && (
+        <VideoModal
+          title="¡Marcado!"
+          videoId={CLAIM_VIDEO_ID}
+          onClose={() => setShowClaimVideo(false)}
+        />
+      )}
+
       {pendingDelete && (
         <ConfirmModal
           title="Eliminar registro"
-          message={`Se quitará del historial la posesión de ${pendingDelete.owner.displayName}.`}
+          message={
+            pendingDelete.kind === 'original'
+              ? `Se quitará el marcado de dueño original de ${pendingDelete.owner.displayName}. El juego quedará libre para volver a marcarse.`
+              : `Se quitará del historial la posesión de ${pendingDelete.owner.displayName}.`
+          }
           confirmLabel={busyId ? 'Eliminando…' : 'Eliminar'}
           busy={busyId != null}
           onCancel={() => setPendingDelete(null)}
@@ -628,5 +712,41 @@ function HistoryModal({
         />
       )}
     </>
+  )
+}
+
+function VideoModal({
+  title,
+  videoId,
+  onClose,
+}: {
+  title: string
+  videoId: string
+  onClose: () => void
+}) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div
+        className="modal plastic-panel video-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <h2>{title}</h2>
+        <div className="video-frame">
+          <iframe
+            title={title}
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+        <div className="modal-actions">
+          <button type="button" className="btn btn-plastic" onClick={onClose}>
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

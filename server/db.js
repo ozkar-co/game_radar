@@ -53,6 +53,7 @@ export async function initDb() {
       cover_path TEXT,
       owner_user_id INTEGER REFERENCES users(id),
       assigned_at TEXT,
+      original_owner_user_id INTEGER REFERENCES users(id),
       created_by INTEGER NOT NULL REFERENCES users(id),
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -62,7 +63,8 @@ export async function initDb() {
       game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
       owner_user_id INTEGER NOT NULL REFERENCES users(id),
       assigned_by INTEGER NOT NULL REFERENCES users(id),
-      assigned_at TEXT NOT NULL DEFAULT (datetime('now'))
+      assigned_at TEXT NOT NULL DEFAULT (datetime('now')),
+      kind TEXT NOT NULL DEFAULT 'possession'
     );
 
     CREATE INDEX IF NOT EXISTS idx_games_owner ON games(owner_user_id);
@@ -70,9 +72,28 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_history_game ON ownership_history(game_id, id);
   `);
 
+  migrateSchema();
   bootstrapAdmin();
   db.persist();
   return db;
+}
+
+function tableHasColumn(table, column) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  return cols.some((c) => c.name === column);
+}
+
+function migrateSchema() {
+  if (!tableHasColumn('games', 'original_owner_user_id')) {
+    db.exec(
+      'ALTER TABLE games ADD COLUMN original_owner_user_id INTEGER REFERENCES users(id)'
+    );
+  }
+  if (!tableHasColumn('ownership_history', 'kind')) {
+    db.exec(
+      "ALTER TABLE ownership_history ADD COLUMN kind TEXT NOT NULL DEFAULT 'possession'"
+    );
+  }
 }
 
 function bootstrapAdmin() {
